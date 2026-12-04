@@ -148,7 +148,7 @@ export function registerPublicRoutes(app: FastifyInstance): void {
     };
   });
 
-  app.post("/api/public/c/:slug/m/:code/orders", async (req, reply) => {
+  app.post("/api/public/c/:slug/m/:code/orders", { config: { rateLimit: { max: app.deps.config.orderRateLimitPerMinute, timeWindow: "1 minute" } } }, async (req, reply) => {
     const { slug, code } = req.params as { slug: string; code: string };
     const body = createOrderSchema.parse(req.body);
     const est = getEstBySlug(db, slug);

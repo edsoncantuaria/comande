@@ -77,7 +77,7 @@ export function LandingPage() {
                   <p><strong>1x</strong> Pão com picanha</p>
                   <p><strong>1x</strong> Suco do dia</p>
                 </div>
-                <div style={{ marginTop: 16, display: "inline-flex", padding: "8px 14px", borderRadius: 10, background: "#D95D24", color: "#fff", fontWeight: 700, fontSize: 14 }}>Novo</div>
+                <div style={{ marginTop: 16, display: "inline-flex", padding: "8px 14px", borderRadius: 10, background: "#B84B1A", color: "#fff", fontWeight: 700, fontSize: 14 }}>Novo</div>
               </div>
             </div>
           </div>

@@ -159,7 +159,7 @@ export function KdsPage() {
                 {list.map((order) => {
                   const ageMin = Math.max(0, Math.floor((now - new Date(order.createdAt).getTime()) / 60000));
                   const urgency = ageMin >= lateMin ? "late" : ageMin >= attentionMin ? "attention" : "normal";
-                  const bar = urgency === "late" ? "var(--k-red)" : urgency === "attention" ? "var(--k-amber)" : "var(--terra)";
+                  const bar = urgency === "late" ? "var(--k-red)" : urgency === "attention" ? "var(--k-amber)" : "#F0875A";
                   return (
                     <article key={order.id} style={{ background: "var(--k-surface)", border: "1px solid var(--k-line)", borderRadius: 16, overflow: "hidden" }}>
                       <div style={{ padding: "14px 16px", background: `color-mix(in srgb, ${bar} 18%, var(--k-surface))`, borderBottom: "1px solid var(--k-line)", display: "flex", justifyContent: "space-between", gap: 12, alignItems: "flex-start" }}>

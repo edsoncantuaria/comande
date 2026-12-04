@@ -41,10 +41,15 @@ function safeUser(row: { id: number; name: string; email: string; created_at: st
   return { id: row.id, name: row.name, email: row.email, createdAt: row.created_at };
 }
 
+/** Limite por IP nas rotas de credenciais (COMANDE_RATE_LIMIT por minuto). */
+const authLimit = (app: FastifyInstance) => ({
+  config: { rateLimit: { max: app.deps.config.rateLimitPerMinute, timeWindow: "1 minute" } },
+});
+
 export function registerAuthRoutes(app: FastifyInstance): void {
   const db = app.deps.db;
 
-  app.post("/api/auth/register", async (req, reply) => {
+  app.post("/api/auth/register", authLimit(app), async (req, reply) => {
     const body = registerSchema.parse(req.body);
     const email = normalizeEmail(body.email);
     if (!isValidEmail(email)) throw badRequest("E-mail inválido.");
@@ -86,7 +91,7 @@ export function registerAuthRoutes(app: FastifyInstance): void {
     return reply.status(201).send({ user: safeUser(user) });
   });
 
-  app.post("/api/auth/login", async (req, reply) => {
+  app.post("/api/auth/login", authLimit(app), async (req, reply) => {
     const body = loginSchema.parse(req.body);
     const email = normalizeEmail(body.email);
     const row = db
@@ -140,7 +145,7 @@ export function registerAuthRoutes(app: FastifyInstance): void {
     });
   });
 
-  app.post("/api/auth/forgot-password", async (req, reply) => {
+  app.post("/api/auth/forgot-password", authLimit(app), async (req, reply) => {
     const body = forgotSchema.parse(req.body);
     const email = normalizeEmail(body.email);
     // Always respond ok to avoid account enumeration
@@ -162,7 +167,7 @@ export function registerAuthRoutes(app: FastifyInstance): void {
     return reply.send({ ok: true, message: "Se o e-mail estiver cadastrado, você receberá um link para redefinir a senha." });
   });
 
-  app.post("/api/auth/reset-password", async (req, reply) => {
+  app.post("/api/auth/reset-password", authLimit(app), async (req, reply) => {
     const body = resetSchema.parse(req.body);
     const pwErr = validatePassword(body.password);
     if (pwErr) throw badRequest(pwErr);
@@ -185,7 +190,7 @@ export function registerAuthRoutes(app: FastifyInstance): void {
     return reply.send({ ok: true, message: "Senha redefinida. Entre com a nova senha." });
   });
 
-  app.post("/api/auth/change-password", async (req, reply) => {
+  app.post("/api/auth/change-password", authLimit(app), async (req, reply) => {
     const session = requireAuth(db, req);
     const body = changePasswordSchema.parse(req.body);
     const pwErr = validatePassword(body.newPassword);
@@ -202,7 +207,7 @@ export function registerAuthRoutes(app: FastifyInstance): void {
     return reply.send({ ok: true });
   });
 
-  app.post("/api/auth/delete-account", async (req, reply) => {
+  app.post("/api/auth/delete-account", authLimit(app), async (req, reply) => {
     const session = requireAuth(db, req);
     const body = deleteAccountSchema.parse(req.body);
     const user = db.prepare("SELECT id, password_hash FROM users WHERE id = ?").get(session.userId) as { id: number; password_hash: string } | undefined;

@@ -26,7 +26,7 @@ export async function expectNoHorizontalOverflow(page: Page) {
 
 export async function runAxe(page: Page, contextName: string) {
   const results = await new AxeBuilder({ page })
-    .disableRules(["color-contrast"]) // contraste da marca já validado manualmente
+
     .analyze();
   const serious = results.violations.filter((v) => v.impact === "serious" || v.impact === "critical");
   expect(serious, `Axe ${contextName}: ${JSON.stringify(serious.map((v) => ({ id: v.id, impact: v.impact, nodes: v.nodes.length })))}`).toEqual([]);

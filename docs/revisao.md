@@ -9,7 +9,7 @@ Comandos rodados com limite de memória (`systemd-run --user --scope -p MemoryMa
 - `npm run typecheck`: passou (tsconfig web, server e tests).
 - `npm run lint`: passou.
 - `npm test` (Vitest, `--pool=forks --poolOptions.forks.maxForks=1`): **8 arquivos, 72 testes, 72 passaram**.
-- `npm run e2e` (Playwright + axe, canal chrome): **21 testes**. Execução completa final: 18 passaram + 3 falharam por timeout de login sob pressão de memória (2 GB para browser+servidor); os 3 rerodados isoladamente (`--last-failed`) passaram. Total: 21/21 verdes após rerun.
+- `npm run e2e` (Playwright + axe, canal chrome): **21 testes, 21 passaram** na execução completa, com a regra `color-contrast` LIGADA (WCAG AA). Os 3 timeouts de login vistos antes eram do limite de IP global (veja Correções), não de memória.
 
 ## O que foi coberto nesta rodada
 
@@ -31,10 +31,17 @@ Comandos rodados com limite de memória (`systemd-run --user --scope -p MemoryMa
 
 ## Limites e notas honestas
 
-- Axe roda apenas com regras serious/critical (regra `color-contrast` desativada, já validada manualmente antes; não revalidei contraste nesta rodada).
+- Axe roda com todas as regras sérias/críticas, inclusive contraste. Ao religar o contraste apareceram falhas reais (branco sobre #D95D24 = 3,78:1); o botão primário passou a #B84B1A (5,17:1 com branco) e o texto de urgência na cozinha escura a #F0875A.
 - Execução completa do Playwright sob cgroup de 2 GB mostrou 3 timeouts transitórios de login em 21 testes; rerun isolado passou. É fragilidade do ambiente de teste sob limite de memória, não erro funcional reproduzido.
-- `COMANDE_ORDER_COOLDOWN_SECONDS=0` e `COMANDE_RATE_LIMIT=1000` são usados só na config do e2e (harness); o comportamento real é coberto pelos testes de API com valores de cooldown/rate limit controlados.
+- `COMANDE_ORDER_COOLDOWN_SECONDS=0`, `COMANDE_RATE_LIMIT=1000` e `COMANDE_ORDER_RATE_LIMIT=1000` só existem na config do e2e; o comportamento real é coberto pelos testes de API.
 - SMTP real não foi validado (fluxo coberto com transporte de log/arquivo).
 - PWA continua básica (casco + ativos estáticos, sem offline de dados).
 - Não há CI configurado.
 - Screenshots existentes não foram regenerados (mudança de UI limitada à impressão em viewport pequena e à ocultação de item indisponível no cardápio público).
+
+
+## Correções da validação final
+- Limite de requisições: havia um limite global por IP (60/min) em TODAS as rotas, o que derrubaria uma lanchonete inteira (todos os clientes usam o mesmo Wi-Fi) e a cozinha, que recarrega a lista ao reconectar. Agora o limite vale só em cadastro, login, recuperação e alteração de senha (COMANDE_RATE_LIMIT, padrão 10/min) e na criação de pedido público (COMANDE_ORDER_RATE_LIMIT, padrão 30/min). Teste novo prova que o tráfego comum não é limitado.
+- Cozinha: tempo de espera nunca negativo.
+- E2E do fluxo completo agora acha o pedido pelo nome único do cliente (o banco é compartilhado entre os testes).
+- Vitest: 73 testes.

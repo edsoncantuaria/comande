@@ -66,7 +66,10 @@ export async function buildApp(config: AppConfig): Promise<FastifyInstance> {
     hook: "onRequest",
   });
 
+  // Limite só nas rotas sensíveis (login, cadastro, senha, pedido público), declarado por rota.
+  // Um limite global por IP derrubaria uma lanchonete inteira: todos os clientes usam o mesmo Wi-Fi.
   await app.register(rateLimit, {
+    global: false,
     max: config.rateLimitPerMinute,
     timeWindow: "1 minute",
     keyGenerator: (req) => {

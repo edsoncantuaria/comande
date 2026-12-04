@@ -74,7 +74,7 @@ export function buildPasswordResetEmail(params: {
     <h1 style="font-size:22px;margin:0 0 12px;">Redefinição de senha</h1>
     <p>Olá, ${escapeHtml(params.name)}.</p>
     <p>Recebemos um pedido para redefinir sua senha no Comandê.</p>
-    <p><a href="${escapeHtml(params.resetUrl)}" style="display:inline-block;background:#D95D24;color:#fff;padding:12px 18px;border-radius:999px;text-decoration:none;font-weight:600;">Redefinir senha</a></p>
+    <p><a href="${escapeHtml(params.resetUrl)}" style="display:inline-block;background:#B84B1A;color:#fff;padding:12px 18px;border-radius:999px;text-decoration:none;font-weight:600;">Redefinir senha</a></p>
     <p style="color:#6E6259;font-size:14px;">O link vale por ${params.expiresMinutes} minutos e só pode ser usado uma vez. Se você não pediu isso, ignore este e-mail.</p>
     <p style="color:#6E6259;font-size:12px;word-break:break-all;">${escapeHtml(params.resetUrl)}</p>
   </div></body></html>`;

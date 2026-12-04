@@ -8,6 +8,7 @@ export interface AppConfig {
   baseUrl: string;
   sessionSecret: string;
   rateLimitPerMinute: number;
+  orderRateLimitPerMinute: number;
   orderCooldownSeconds: number;
   mailMode: "smtp" | "log";
   smtpHost: string;
@@ -32,7 +33,8 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): AppConfig {
       : path.resolve(root, "data", "comande.sqlite"),
     baseUrl: env.COMANDE_BASE_URL ?? `http://127.0.0.1:${env.PORT ?? 3000}`,
     sessionSecret: env.COMANDE_SESSION_SECRET ?? "dev-secret-comande-trocar-em-producao",
-    rateLimitPerMinute: Number(env.COMANDE_RATE_LIMIT ?? 60),
+    rateLimitPerMinute: Number(env.COMANDE_RATE_LIMIT ?? 10),
+    orderRateLimitPerMinute: Number(env.COMANDE_ORDER_RATE_LIMIT ?? 30),
     orderCooldownSeconds: Number(env.COMANDE_ORDER_COOLDOWN_SECONDS ?? 20),
     mailMode: (env.COMANDE_MAIL_MODE as "smtp" | "log") ?? (env.SMTP_HOST ? "smtp" : "log"),
     smtpHost: env.SMTP_HOST ?? "",

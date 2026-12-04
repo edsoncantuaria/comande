@@ -25,7 +25,7 @@ async function expectNoHorizontalOverflow(page: Page) {
 
 async function runAxe(page: Page, contextName: string) {
   const results = await new AxeBuilder({ page })
-    .disableRules(["color-contrast"]) // checked manually for brand; axe can be noisy on decorative gradients
+
     .analyze();
   const serious = results.violations.filter((v) => v.impact === "serious" || v.impact === "critical");
   expect(serious, `Axe ${contextName}: ${serious.map((v) => v.id).join(", ")}`).toEqual([]);
@@ -78,7 +78,8 @@ test("fluxo completo: cliente pede pelo QR, cozinha recebe ao vivo e status cheg
   await expect(clientPage.getByRole("dialog", { name: "Seu pedido" })).toBeVisible({ timeout: 15_000 });
   await clientPage.getByRole("button", { name: "Continuar" }).click();
   await expect(clientPage.getByRole("dialog", { name: "Finalizar pedido" })).toBeVisible({ timeout: 15_000 });
-  await clientPage.getByLabel("Seu nome (opcional)").fill("João");
+  const customer = `Cliente ${Date.now().toString(36)}`;
+  await clientPage.getByLabel("Seu nome (opcional)").fill(customer);
   await clientPage.getByLabel("Observação do pedido (opcional)").fill("sem cebola");
   await saveShot(clientPage, "checkout-cliente-360.png");
   await clientPage.getByRole("button", { name: "Enviar pedido" }).click();
@@ -90,19 +91,21 @@ test("fluxo completo: cliente pede pelo QR, cozinha recebe ao vivo e status cheg
   await saveShot(clientPage, "acompanhamento-cliente-360.png");
   await expectNoHorizontalOverflow(clientPage);
 
-  await expect(kdsPage.getByText("Mesa 01")).toBeVisible({ timeout: 15_000 });
-  await expect(kdsPage.getByText("Pão com picanha")).toBeVisible();
-  await expect(kdsPage.getByText("sem cebola", { exact: false })).toBeVisible();
+  // O banco do e2e é compartilhado entre os testes: o pedido deste teste é achado pelo nome único do cliente.
+  const card = kdsPage.locator("article", { hasText: customer });
+  await expect(card.getByText("Mesa 01")).toBeVisible({ timeout: 15_000 });
+  await expect(card.getByText("Pão com picanha")).toBeVisible();
+  await expect(card.getByText("sem cebola", { exact: false })).toBeVisible();
   await saveShot(kdsPage, "kds-com-pedido-1920.png");
 
-  await kdsPage.getByRole("button", { name: "Começar preparo" }).click();
+  await card.getByRole("button", { name: "Começar preparo" }).click();
   await expect(clientPage.getByText("Preparando").first()).toBeVisible({ timeout: 15_000 });
 
-  await kdsPage.getByRole("button", { name: "Marcar pronto" }).click();
+  await card.getByRole("button", { name: "Marcar pronto" }).click();
   await expect(clientPage.getByText("Pronto").first()).toBeVisible({ timeout: 15_000 });
   await saveShot(clientPage, "acompanhamento-pronto-360.png");
 
-  await kdsPage.getByRole("button", { name: "Entregue" }).click();
+  await card.getByRole("button", { name: "Entregue" }).click();
   await expect(clientPage.getByText("Entregue").first()).toBeVisible({ timeout: 15_000 });
 
   await ownerContext.close();

@@ -31,6 +31,7 @@ export default defineConfig({
       PORT: "18040",
       COMANDE_DB_PATH: dbPath,
       COMANDE_RATE_LIMIT: "1000",
+      COMANDE_ORDER_RATE_LIMIT: "1000",
       COMANDE_BASE_URL: "http://127.0.0.1:18040",
       COMANDE_MAIL_MODE: "log",
       COMANDE_SESSION_SECRET: "e2e-secret-comande-nao-usar-em-producao",

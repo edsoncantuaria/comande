@@ -167,4 +167,13 @@ describe("rate limit de auth via COMANDE_RATE_LIMIT", () => {
     expect(blocked.statusCode).toBe(429);
     expect(blocked.json().error).toBe("rate_limited");
   });
+
+  it("não limita o tráfego comum: o Wi-Fi da casa é um IP só e centenas de clientes carregam o cardápio", async () => {
+    for (let i = 0; i < 120; i++) {
+      const res = await ctx.app.inject({ method: "GET", url: "/api/health" });
+      expect(res.statusCode).toBe(200);
+    }
+    const me = await ctx.app.inject({ method: "GET", url: "/api/auth/me" });
+    expect(me.statusCode).not.toBe(429);
+  });
 });
