@@ -34,6 +34,7 @@ export default defineConfig({
       COMANDE_BASE_URL: "http://127.0.0.1:18040",
       COMANDE_MAIL_MODE: "log",
       COMANDE_SESSION_SECRET: "e2e-secret-comande-nao-usar-em-producao",
+      COMANDE_ORDER_COOLDOWN_SECONDS: "0",
       COMANDE_RESET_DB: "1",
       COMANDE_SEED: "1",
     },
