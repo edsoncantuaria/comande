@@ -122,7 +122,7 @@ test("landing e páginas principais em 1440/768/360 sem overflow horizontal", as
   }
 });
 
-test("fluxo de autenticação e onboarding básico", async ({ browser, baseURL }) => {
+test("fluxo de autenticação e onboarding básico", async ({ browser }) => {
   const unique = Date.now();
   const email = `dono-${unique}@teste.local`;
   const context = await browser.newContext({ viewport: { width: 1440, height: 900 }, locale: "pt-BR" });

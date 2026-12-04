@@ -157,7 +157,7 @@ export function KdsPage() {
                 {loading && list.length === 0 && <p style={{ color: "var(--k-muted)" }}>Carregando…</p>}
                 {!loading && list.length === 0 && <div style={{ padding: 20, border: "1px dashed var(--k-line-strong)", borderRadius: 14, color: "var(--k-muted)", fontSize: 16 }}>Nenhum pedido.</div>}
                 {list.map((order) => {
-                  const ageMin = Math.floor((now - new Date(order.createdAt).getTime()) / 60000);
+                  const ageMin = Math.max(0, Math.floor((now - new Date(order.createdAt).getTime()) / 60000));
                   const urgency = ageMin >= lateMin ? "late" : ageMin >= attentionMin ? "attention" : "normal";
                   const bar = urgency === "late" ? "var(--k-red)" : urgency === "attention" ? "var(--k-amber)" : "var(--terra)";
                   return (
