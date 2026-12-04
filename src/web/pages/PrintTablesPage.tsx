@@ -24,10 +24,14 @@ export function PrintTablesPage() {
           .no-print { display: none !important; }
           body { background: #fff !important; }
           .print-sheet { padding: 0 !important; }
-          .qr-grid { gap: 12mm !important; }
-          .qr-card { break-inside: avoid; page-break-inside: avoid; }
+          .qr-grid { gap: 12mm !important; grid-template-columns: repeat(2, 1fr) !important; }
+          .qr-card { break-inside: avoid; page-break-inside: avoid; grid-template-columns: 140px 1fr !important; }
         }
         @page { size: A4; margin: 12mm; }
+        @media screen and (max-width: 700px) {
+          .qr-grid { grid-template-columns: 1fr !important; }
+          .qr-card { grid-template-columns: 1fr !important; justify-items: center; text-align: center; }
+        }
       `}</style>
       <div className="no-print" style={{ padding: 16, borderBottom: "1px solid #ddd", display: "flex", justifyContent: "space-between", gap: 12, alignItems: "center", background: "#FAF6F0" }}>
         <div>
@@ -49,9 +53,9 @@ export function PrintTablesPage() {
           </div>
         </div>
 
-        <div className="qr-grid" style={{ display: "grid", gridTemplateColumns: "repeat(2, 1fr)", gap: 20 }}>
+        <div className="qr-grid" style={{ display: "grid", gridTemplateColumns: "repeat(2, minmax(0, 1fr))", gap: 20 }}>
           {tables.map((table) => (
-            <article key={table.id} className="qr-card" style={{ border: "1px solid rgba(31,23,19,.18)", borderRadius: 16, padding: 20, display: "grid", gridTemplateColumns: "140px 1fr", gap: 16, alignItems: "center", minHeight: 180 }}>
+            <article key={table.id} className="qr-card" style={{ border: "1px solid rgba(31,23,19,.18)", borderRadius: 16, padding: 20, display: "grid", gridTemplateColumns: "140px minmax(0, 1fr)", gap: 16, alignItems: "center", minHeight: 180 }}>
               <img src={`/api/tables/${table.id}/qr.svg`} alt={`QR da ${table.name}`} width={140} height={140} style={{ width: 140, height: 140 }} />
               <div>
                 <p style={{ fontSize: 12, color: "#6E6259", textTransform: "uppercase", letterSpacing: "0.06em", fontWeight: 700 }}>Comandê</p>

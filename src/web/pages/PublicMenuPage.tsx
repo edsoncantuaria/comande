@@ -123,12 +123,15 @@ export function PublicMenuPage() {
       </header>
 
       <main id="conteudo" style={{ width: "min(760px, calc(100% - 32px))", margin: "0 auto", paddingTop: 8 }}>
-        {categories.length === 0 && <div className="card" style={{ padding: 24, color: "var(--ink-muted)" }}>O cardápio ainda não foi publicado.</div>}
-        {categories.map((cat) => (
+        {categories.filter((c) => c.items.some((i) => i.available)).length === 0 && <div className="card" style={{ padding: 24, color: "var(--ink-muted)" }}>O cardápio ainda não foi publicado.</div>}
+        {categories.map((cat) => {
+          const visibleItems = cat.items.filter((i) => i.available);
+          if (visibleItems.length === 0) return null;
+          return (
           <section key={cat.id} id={`cat-${cat.id}`} style={{ marginBottom: 28, scrollMarginTop: 80 }}>
             <h2 className="font-display" style={{ fontSize: 34, lineHeight: 1.1, color: "var(--ink)", marginBottom: 14 }}>{cat.name}</h2>
             <div style={{ display: "grid", gap: 12 }}>
-              {cat.items.map((item) => (
+              {visibleItems.map((item) => (
                 <button
                   key={item.id}
                   onClick={() => canOrder && item.available && setSelected(item)}
@@ -146,7 +149,6 @@ export function PublicMenuPage() {
                     </div>
                     {item.description && <p style={{ marginTop: 6, color: "var(--ink-muted)", fontSize: 15, lineHeight: 1.5 }}>{item.description}</p>}
                     <div style={{ display: "flex", gap: 6, flexWrap: "wrap", marginTop: 10 }}>
-                      {!item.available && <span className="stamp stamp-cancelado">Esgotado</span>}
                       {item.tags.map((tag) => <span key={tag} className={tagClass(tag)}>{tagLabel(tag)}</span>)}
                     </div>
                     <p style={{ marginTop: 12, fontWeight: 700, fontSize: 17, color: "var(--ink)", fontVariantNumeric: "tabular-nums" }}>{formatBRL(item.priceCents)}</p>
@@ -158,7 +160,8 @@ export function PublicMenuPage() {
               ))}
             </div>
           </section>
-        ))}
+          );
+        })}
       </main>
 
       {cart.length > 0 && canOrder && (
