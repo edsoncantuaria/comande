@@ -1,8 +1,7 @@
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import fs from "node:fs";
 import path from "node:path";
 import os from "node:os";
-import { WebSocket } from "ws";
 import { buildApp } from "../src/server/app.js";
 import { loadConfig } from "../src/server/config.js";
 import type { FastifyInstance } from "fastify";
@@ -54,40 +53,6 @@ async function register(app: FastifyInstance, data: { name: string; email: strin
   });
   const me = await app.inject({ method: "GET", url: "/api/auth/me", headers: { cookie } });
   return { cookie, user: me.json().user as { id: number; email: string; name: string }, establishment: me.json().establishment as { id: number; slug: string } };
-}
-
-async function setupMenu(app: FastifyInstance, cookie: string) {
-  const cat = await app.inject({ method: "POST", url: "/api/categories", headers: { cookie }, payload: { name: "Lanches" } });
-  const categoryId = cat.json().category.id as number;
-  const item = await app.inject({ method: "POST", url: `/api/categories/${categoryId}/items`, headers: { cookie }, payload: { categoryId, name: "Pão com picanha", description: "bom", priceCents: 2890, tags: [], available: true } });
-  const itemId = item.json().item.id as number;
-  const group = await app.inject({ method: "POST", url: `/api/items/${itemId}/option-groups`, headers: { cookie }, payload: { name: "Pão", kind: "unica", minChoices: 1, maxChoices: 1 } });
-  const groupId = group.json().optionGroup.id as number;
-  const opt1 = await app.inject({ method: "POST", url: `/api/option-groups/${groupId}/options`, headers: { cookie }, payload: { name: "Francês", priceCents: 0 } });
-  const opt2 = await app.inject({ method: "POST", url: `/api/option-groups/${groupId}/options`, headers: { cookie }, payload: { name: "Pão de leite", priceCents: 200 } });
-  const extraGroup = await app.inject({ method: "POST", url: `/api/items/${itemId}/option-groups`, headers: { cookie }, payload: { name: "Adicionais", kind: "multipla", minChoices: 0, maxChoices: 2 } });
-  const extraGroupId = extraGroup.json().optionGroup.id as number;
-  const extra1 = await app.inject({ method: "POST", url: `/api/option-groups/${extraGroupId}/options`, headers: { cookie }, payload: { name: "Queijo", priceCents: 400 } });
-  const extra2 = await app.inject({ method: "POST", url: `/api/option-groups/${extraGroupId}/options`, headers: { cookie }, payload: { name: "Bacon", priceCents: 500 } });
-  const table = await app.inject({ method: "POST", url: "/api/tables", headers: { cookie }, payload: { name: "Mesa 01" } });
-  const tableId = table.json().table.id as number;
-  const tables = await app.inject({ method: "GET", url: "/api/tables", headers: { cookie } });
-  const tableRow = (tables.json().tables as Array<{ id: number; code: string; name: string }>).find((t) => t.id === tableId)!;
-  return { categoryId, itemId, groupId, optionIds: [opt1.json().option.id as number, opt2.json().option.id as number], extraOptionIds: [extra1.json().option.id as number, extra2.json().option.id as number], tableId, tableCode: tableRow.code };
-}
-
-async function waitForMessage(ws: WebSocket, predicate: (data: Record<string, unknown>) => boolean, timeoutMs = 4000): Promise<Record<string, unknown>> {
-  return await new Promise((resolve, reject) => {
-    const timer = setTimeout(() => { cleanup(); reject(new Error("timeout esperando mensagem WS")); }, timeoutMs);
-    function onMessage(raw: WebSocket.RawData) {
-      const data = JSON.parse(String(raw)) as Record<string, unknown>;
-      if (predicate(data)) { cleanup(); resolve(data); }
-    }
-    function onError(err: Error) { cleanup(); reject(err); }
-    function cleanup() { clearTimeout(timer); ws.off("message", onMessage); ws.off("error", onError); }
-    ws.on("message", onMessage);
-    ws.on("error", onError);
-  });
 }
 
 describe("auth e recuperação de senha", () => {

@@ -2,7 +2,6 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import fs from "node:fs";
 import path from "node:path";
 import os from "node:os";
-import sharp from "sharp";
 import { WebSocket } from "ws";
 import { buildApp } from "../src/server/app.js";
 import { loadConfig } from "../src/server/config.js";
@@ -227,13 +226,16 @@ describe("WebSocket: isolamento e escopo", () => {
     await waitForMessage(wsA, (d) => d.type === "conectado");
     await waitForMessage(wsB, (d) => d.type === "conectado");
 
-    let bMsgs: unknown[] = [];
+    const bMsgs: unknown[] = [];
     wsB.on("message", (raw) => bMsgs.push(JSON.parse(String(raw))));
 
     await ctx.app.inject({ method: "POST", url: `/api/public/c/ws-a/m/${menuA.tableCode}/orders`, payload: { items: [{ menuItemId: menuA.itemId, quantity: 1, selectedOptionIds: [menuA.optionId] }] } });
     await waitForMessage(wsA, (d) => d.type === "pedido.criado");
     await new Promise((r) => setTimeout(r, 300));
-    expect(bMsgs.filter((m: any) => m.type === "pedido.criado" || m.type === "pedido.atualizado")).toHaveLength(0);
+    expect(bMsgs.filter((m) => {
+      const msg = m as { type?: string };
+      return msg.type === "pedido.criado" || msg.type === "pedido.atualizado";
+    })).toHaveLength(0);
     wsA.close(); wsB.close();
   });
 
@@ -255,8 +257,8 @@ describe("WebSocket: isolamento e escopo", () => {
     await waitForMessage(ws1, (d) => d.type === "conectado");
     await waitForMessage(ws2, (d) => d.type === "conectado");
 
-    const seen1: any[] = [];
-    const seen2: any[] = [];
+    const seen1: Array<{ type?: string; order?: { id?: number } }> = [];
+    const seen2: Array<{ type?: string; order?: { id?: number } }> = [];
     ws1.on("message", (raw) => seen1.push(JSON.parse(String(raw))));
     ws2.on("message", (raw) => seen2.push(JSON.parse(String(raw))));
 
