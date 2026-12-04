@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630" fill="none">
+  <rect width="1200" height="630" fill="#FAF6F0"/>
+  <rect x="48" y="48" width="1104" height="534" rx="24" fill="#FFFFFF" stroke="rgba(31,23,19,0.10)"/>
+  <g transform="translate(96 140) scale(2.2)">
+    <path d="M14 10H42L52 20V54H14V10Z" fill="#FAF6F0" stroke="#1F1713" stroke-width="2.2"/>
+    <path d="M42 10V20H52" fill="#D95D24" fill-opacity="0.18" stroke="#1F1713" stroke-width="2.2"/>
+    <path d="M14 28H8" stroke="#1F1713" stroke-width="2.2" stroke-linecap="round"/>
+    <path d="M14 36H10" stroke="#1F1713" stroke-width="2.2" stroke-linecap="round"/>
+    <path d="M14 44H8" stroke="#1F1713" stroke-width="2.2" stroke-linecap="round"/>
+    <path d="M26 40C21.5817 40 18 36.4183 18 32C18 27.5817 21.5817 24 26 24C28.5 24 30.7 25.1 32.2 26.8" stroke="#D95D24" stroke-width="3" stroke-linecap="round"/>
+    <path d="M29 33L33 37L42 27" stroke="#1F1713" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
+  <text x="320" y="250" font-family="Georgia, 'Times New Roman', serif" font-size="96" font-weight="600" fill="#1F1713">Comandê</text>
+  <text x="320" y="320" font-family="Arial, Helvetica, sans-serif" font-size="34" fill="#6E6259">A comanda de papel que virou tela.</text>
+  <text x="320" y="372" font-family="Arial, Helvetica, sans-serif" font-size="28" fill="#6E6259">Cardápio digital e pedidos ao vivo para quem serve de verdade.</text>
+  <rect x="320" y="420" width="210" height="54" rx="27" fill="#D95D24"/>
+  <text x="425" y="455" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="24" font-weight="700" fill="#FFFFFF">Pedido ao vivo</text>
+  <g transform="translate(860 180)">
+    <rect x="0" y="0" width="220" height="300" rx="18" fill="#FAF6F0" stroke="rgba(31,23,19,0.12)"/>
+    <text x="24" y="42" font-family="Georgia, serif" font-size="28" fill="#1F1713">#023</text>
+    <rect x="150" y="22" width="52" height="24" rx="6" fill="#FBEEE8" stroke="#F2D6C8"/>
+    <text x="176" y="39" text-anchor="middle" font-family="Arial, sans-serif" font-size="11" font-weight="700" fill="#A23900">NOVO</text>
+    <line x1="24" y1="64" x2="196" y2="64" stroke="rgba(31,23,19,0.10)" stroke-dasharray="4 4"/>
+    <text x="24" y="98" font-family="Arial, sans-serif" font-size="18" fill="#1F1713">1x Pão com picanha</text>
+    <text x="24" y="126" font-family="Arial, sans-serif" font-size="14" fill="#6E6259">+ queijo prato</text>
+    <text x="24" y="164" font-family="Arial, sans-serif" font-size="18" fill="#1F1713">1x Suco do dia</text>
+    <text x="24" y="192" font-family="Arial, sans-serif" font-size="14" fill="#6E6259">500 ml</text>
+    <line x1="24" y1="230" x2="196" y2="230" stroke="rgba(31,23,19,0.10)"/>
+    <text x="24" y="266" font-family="Arial, sans-serif" font-size="16" fill="#6E6259">Total</text>
+    <text x="196" y="266" text-anchor="end" font-family="Arial, sans-serif" font-size="20" font-weight="700" fill="#1F1713">R$ 41,80</text>
+  </g>
+</svg>
