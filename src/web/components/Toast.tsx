@@ -23,7 +23,7 @@ export function ToastProvider({ children }: { children: React.ReactNode }) {
   return (
     <Ctx.Provider value={value}>
       {children}
-      <div aria-live="polite" aria-label="Notificações" style={{ position: "fixed", right: 16, bottom: 16, display: "flex", flexDirection: "column", gap: 8, zIndex: 120, maxWidth: "min(420px, calc(100vw - 32px))" }}>
+      <div role="region" aria-live="polite" aria-label="Notificações" style={{ position: "fixed", right: 16, bottom: 16, display: "flex", flexDirection: "column", gap: 8, zIndex: 120, maxWidth: "min(420px, calc(100vw - 32px))" }}>
         {toasts.map((t) => (
           <div key={t.id} className={`notice ${t.kind === "error" ? "notice-error" : t.kind === "success" ? "notice-success" : ""}`} role="status">
             {t.message}

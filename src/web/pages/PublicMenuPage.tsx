@@ -139,7 +139,6 @@ export function PublicMenuPage() {
                     boxShadow: "var(--shadow-card)", textAlign: "left", cursor: canOrder && item.available ? "pointer" : "default",
                     opacity: item.available ? 1 : 0.72,
                   }}
-                  aria-label={`${item.name}, ${formatBRL(item.priceCents)}${!item.available ? ", esgotado" : ""}`}
                 >
                   <div style={{ minWidth: 0 }}>
                     <div style={{ display: "flex", gap: 8, alignItems: "flex-start", justifyContent: "space-between" }}>

@@ -60,14 +60,34 @@ export function nowIso(): string {
   return new Date().toISOString();
 }
 
+const txDepth = new WeakMap<Db, number>();
+
 export function transaction<T>(db: Db, fn: () => T): T {
-  db.exec("BEGIN");
+  const depth = txDepth.get(db) ?? 0;
+  const name = `sp_${depth + 1}`;
+  txDepth.set(db, depth + 1);
+  if (depth === 0) {
+    db.exec("BEGIN");
+  } else {
+    db.exec(`SAVEPOINT ${name}`);
+  }
   try {
     const result = fn();
-    db.exec("COMMIT");
+    if (depth === 0) {
+      db.exec("COMMIT");
+    } else {
+      db.exec(`RELEASE ${name}`);
+    }
     return result;
   } catch (err) {
-    db.exec("ROLLBACK");
+    if (depth === 0) {
+      db.exec("ROLLBACK");
+    } else {
+      db.exec(`ROLLBACK TO ${name}`);
+      db.exec(`RELEASE ${name}`);
+    }
     throw err;
+  } finally {
+    txDepth.set(db, depth);
   }
 }
