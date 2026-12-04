@@ -180,7 +180,9 @@ export async function buildApp(config: AppConfig): Promise<FastifyInstance> {
     if ((err as { code?: string }).code === "FST_REQ_FILE_TOO_LARGE") {
       return reply.status(400).send({ error: "arquivo_grande", message: "A foto deve ter no máximo 1 MB." });
     }
-    if ((err as { statusCode?: number }).statusCode === 429) {
+    const statusCode = (err as { statusCode?: number }).statusCode;
+    const errorCode = (err as { code?: string; error?: string }).code ?? (err as { error?: string }).error;
+    if (statusCode === 429 || errorCode === "rate_limited" || errorCode === "FST_ERR_RATE_LIMITED") {
       return reply.status(429).send({ error: "rate_limited", message: "Muitas tentativas. Tente de novo em instantes." });
     }
     req.log.error(err);

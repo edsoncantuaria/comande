@@ -1,5 +1,10 @@
-const CACHE = "comande-v1";
-const PRECACHE = ["/favicon.svg", "/logo.svg", "/logo-dark.svg", "/manifest.webmanifest"];
+const CACHE = "comande-v2";
+const SHELL = "/";
+const PRECACHE = [SHELL, "/favicon.svg", "/logo.svg", "/logo-dark.svg", "/manifest.webmanifest", "/icon-192.png", "/icon-512.png", "/apple-touch-icon.png"];
+
+function isStaticAsset(pathname) {
+  return pathname.startsWith("/assets/") || /\.(?:js|css|woff2?|ttf|svg|png|jpg|jpeg|webp|ico|webmanifest)$/.test(pathname);
+}
 
 self.addEventListener("install", (event) => {
   event.waitUntil(
@@ -20,19 +25,24 @@ self.addEventListener("fetch", (event) => {
   if (url.origin !== self.location.origin) return;
   if (url.pathname.startsWith("/api") || url.pathname.startsWith("/ws") || url.pathname.startsWith("/uploads")) return;
 
-  // Navigation: network first, fallback to cache/index
+  // Navegação SPA: rede primeiro, fallback apenas para o casco do app.
+  // Nunca guarda resposta por URL de página (pode ser tela autenticada).
   if (req.mode === "navigate") {
     event.respondWith(
       fetch(req).then((res) => {
-        const copy = res.clone();
-        caches.open(CACHE).then((cache) => cache.put(req, copy));
+        if (res.ok) {
+          const copy = res.clone();
+          caches.open(CACHE).then((cache) => cache.put(SHELL, copy));
+        }
         return res;
-      }).catch(() => caches.match(req).then((r) => r || caches.match("/")))
+      }).catch(() => caches.match(SHELL))
     );
     return;
   }
 
-  // Static assets: stale-while-revalidate
+  // Ativos estáticos versionados: stale-while-revalidate. Nunca cacheia dados de usuário.
+  if (!isStaticAsset(url.pathname)) return;
+
   event.respondWith(
     caches.match(req).then((cached) => {
       const fetchPromise = fetch(req).then((res) => {
