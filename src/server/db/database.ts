@@ -26,7 +26,10 @@ export function migrate(db: Db, migrationsDir: string): string[] {
     .filter((f) => f.endsWith(".sql"))
     .sort();
   const applied = new Set(
-    db.prepare("SELECT id FROM migrations").all().map((r) => String((r as { id: string }).id)),
+    db
+      .prepare("SELECT id FROM migrations")
+      .all()
+      .map((r) => String((r as { id: string }).id)),
   );
   const ran: string[] = [];
   for (const file of files) {

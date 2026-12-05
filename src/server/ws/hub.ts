@@ -66,8 +66,20 @@ export function createWsHub(): WsHub {
       publish(order.get(token), event);
     },
     closeAll() {
-      for (const set of panel.values()) for (const s of set) try { s.close(); } catch { /* */ }
-      for (const set of order.values()) for (const s of set) try { s.close(); } catch { /* */ }
+      for (const set of panel.values())
+        for (const s of set)
+          try {
+            s.close();
+          } catch {
+            /* */
+          }
+      for (const set of order.values())
+        for (const s of set)
+          try {
+            s.close();
+          } catch {
+            /* */
+          }
       panel.clear();
       order.clear();
     },

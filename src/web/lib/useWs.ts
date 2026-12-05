@@ -25,7 +25,11 @@ export function useWs(url: string | null, onMessage: (data: unknown) => void) {
         setStatus("open");
       };
       ws.onmessage = (ev) => {
-        try { onMessageRef.current(JSON.parse(String(ev.data))); } catch { /* ignore */ }
+        try {
+          onMessageRef.current(JSON.parse(String(ev.data)));
+        } catch {
+          /* ignore */
+        }
       };
       ws.onclose = () => {
         setStatus("closed");
@@ -35,7 +39,9 @@ export function useWs(url: string | null, onMessage: (data: unknown) => void) {
         retryRef.current += 1;
         timerRef.current = window.setTimeout(connect, delay);
       };
-      ws.onerror = () => { /* close handler will fire */ };
+      ws.onerror = () => {
+        /* close handler will fire */
+      };
     }
 
     connect();

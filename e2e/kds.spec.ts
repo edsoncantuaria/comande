@@ -8,7 +8,10 @@ test("KDS: acessibilidade e sem overflow em 1920/1440/768/360", async ({ browser
     { width: 768, height: 1024, name: "768" },
     { width: 360, height: 800, name: "360" },
   ]) {
-    const context = await browser.newContext({ viewport: { width: vp.width, height: vp.height }, locale: "pt-BR" });
+    const context = await browser.newContext({
+      viewport: { width: vp.width, height: vp.height },
+      locale: "pt-BR",
+    });
     const page = await context.newPage();
     await loginAsDemo(page);
     await page.goto("/cozinha");
@@ -21,7 +24,10 @@ test("KDS: acessibilidade e sem overflow em 1920/1440/768/360", async ({ browser
 });
 
 test("KDS: som liga/desliga", async ({ browser }) => {
-  const context = await browser.newContext({ viewport: { width: 1440, height: 900 }, locale: "pt-BR" });
+  const context = await browser.newContext({
+    viewport: { width: 1440, height: 900 },
+    locale: "pt-BR",
+  });
   const page = await context.newPage();
   await loginAsDemo(page);
   await page.goto("/cozinha");
@@ -42,7 +48,10 @@ test("KDS: som liga/desliga", async ({ browser }) => {
 
 test("KDS: urgência muda de cor por tempo (relógio controlado)", async ({ browser, baseURL }) => {
   test.setTimeout(90_000);
-  const context = await browser.newContext({ viewport: { width: 1920, height: 1080 }, locale: "pt-BR" });
+  const context = await browser.newContext({
+    viewport: { width: 1920, height: 1080 },
+    locale: "pt-BR",
+  });
   const page = await context.newPage();
 
   // relógio controlado, sincronizado com o tempo real do servidor
@@ -59,11 +68,24 @@ test("KDS: urgência muda de cor por tempo (relógio controlado)", async ({ brow
   const tablesRes = await context.request.get(`${baseURL}/api/tables`);
   const tables = (await tablesRes.json()).tables as Array<{ code: string; name: string }>;
   const mesa = tables.find((t) => t.name === "Mesa 03") ?? tables[2] ?? tables[0]!;
-  const menuRes = await context.request.get(`${baseURL}/api/public/c/cantina-do-largo/m/${mesa.code}`);
-  const menu = await menuRes.json() as { categories: Array<{ items: Array<{ id: number; available: boolean; optionGroups: Array<{ options: Array<{ id: number }> }> }> }> };
+  const menuRes = await context.request.get(
+    `${baseURL}/api/public/c/cantina-do-largo/m/${mesa.code}`,
+  );
+  const menu = (await menuRes.json()) as {
+    categories: Array<{
+      items: Array<{
+        id: number;
+        available: boolean;
+        optionGroups: Array<{ options: Array<{ id: number }> }>;
+      }>;
+    }>;
+  };
   const item = menu.categories.flatMap((c) => c.items).find((i) => i.available)!;
-  const optionIds = item.optionGroups.flatMap((g) => g.options.length ? [g.options[0]!.id] : []);
-  const orderRes = await context.request.post(`${baseURL}/api/public/c/cantina-do-largo/m/${mesa.code}/orders`, { data: { items: [{ menuItemId: item.id, quantity: 1, selectedOptionIds: optionIds }] } });
+  const optionIds = item.optionGroups.flatMap((g) => (g.options.length ? [g.options[0]!.id] : []));
+  const orderRes = await context.request.post(
+    `${baseURL}/api/public/c/cantina-do-largo/m/${mesa.code}/orders`,
+    { data: { items: [{ menuItemId: item.id, quantity: 1, selectedOptionIds: optionIds }] } },
+  );
   expect(orderRes.ok()).toBeTruthy();
 
   // pedido aparece e começa "No tempo"
@@ -82,15 +104,21 @@ test("KDS: urgência muda de cor por tempo (relógio controlado)", async ({ brow
   await context.close();
 });
 
-test("KDS: queda do WebSocket mostra Reconectando e re-sincroniza ao voltar", async ({ browser, baseURL }) => {
+test("KDS: queda do WebSocket mostra Reconectando e re-sincroniza ao voltar", async ({
+  browser,
+  baseURL,
+}) => {
   test.setTimeout(90_000);
-  const context = await browser.newContext({ viewport: { width: 1440, height: 900 }, locale: "pt-BR" });
+  const context = await browser.newContext({
+    viewport: { width: 1440, height: 900 },
+    locale: "pt-BR",
+  });
   const page = await context.newPage();
   await loginAsDemo(page);
 
   // bloqueia WS para simular queda
   let blockWs = true;
-  await context.routeWebSocket('**/ws/painel', (ws) => {
+  await context.routeWebSocket("**/ws/painel", (ws) => {
     if (blockWs) {
       ws.close();
       return;
@@ -112,11 +140,24 @@ test("KDS: queda do WebSocket mostra Reconectando e re-sincroniza ao voltar", as
   const tablesRes = await context.request.get(`${baseURL}/api/tables`);
   const tables = (await tablesRes.json()).tables as Array<{ code: string; name: string }>;
   const mesa = tables.find((t) => t.name === "Mesa 04") ?? tables[3] ?? tables[0]!;
-  const menuRes = await context.request.get(`${baseURL}/api/public/c/cantina-do-largo/m/${mesa.code}`);
-  const menu = await menuRes.json() as { categories: Array<{ items: Array<{ id: number; available: boolean; optionGroups: Array<{ options: Array<{ id: number }> }> }> }> };
+  const menuRes = await context.request.get(
+    `${baseURL}/api/public/c/cantina-do-largo/m/${mesa.code}`,
+  );
+  const menu = (await menuRes.json()) as {
+    categories: Array<{
+      items: Array<{
+        id: number;
+        available: boolean;
+        optionGroups: Array<{ options: Array<{ id: number }> }>;
+      }>;
+    }>;
+  };
   const item = menu.categories.flatMap((c) => c.items).find((i) => i.available)!;
-  const optionIds = item.optionGroups.flatMap((g) => g.options.length ? [g.options[0]!.id] : []);
-  const orderRes = await context.request.post(`${baseURL}/api/public/c/cantina-do-largo/m/${mesa.code}/orders`, { data: { items: [{ menuItemId: item.id, quantity: 1, selectedOptionIds: optionIds }] } });
+  const optionIds = item.optionGroups.flatMap((g) => (g.options.length ? [g.options[0]!.id] : []));
+  const orderRes = await context.request.post(
+    `${baseURL}/api/public/c/cantina-do-largo/m/${mesa.code}/orders`,
+    { data: { items: [{ menuItemId: item.id, quantity: 1, selectedOptionIds: optionIds }] } },
+  );
   expect(orderRes.ok()).toBeTruthy();
   await expect(page.getByText("Mesa 04")).toBeVisible({ timeout: 15_000 });
 

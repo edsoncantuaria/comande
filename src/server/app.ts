@@ -79,6 +79,7 @@ export async function buildApp(config: AppConfig): Promise<FastifyInstance> {
     errorResponseBuilder: () => ({
       error: "rate_limited",
       message: "Muitas tentativas. Tente de novo em instantes.",
+      tip: "Aguarde um minuto antes de tentar outra vez.",
     }),
   });
 
@@ -162,34 +163,66 @@ export async function buildApp(config: AppConfig): Promise<FastifyInstance> {
         const reqHost = host?.split(":")[0] ?? "";
         allowed =
           (oHost === "localhost" || oHost === "127.0.0.1") &&
-          (bHost === "localhost" || bHost === "127.0.0.1" || reqHost === "localhost" || reqHost === "127.0.0.1");
+          (bHost === "localhost" ||
+            bHost === "127.0.0.1" ||
+            reqHost === "localhost" ||
+            reqHost === "127.0.0.1");
       }
     } catch {
       allowed = false;
     }
     if (!allowed) {
-      throw new AppError(403, "origin_invalida", "Origem da requisição inválida.");
+      throw new AppError(
+        403,
+        "origin_invalida",
+        "Origem da requisição inválida.",
+        "Abra o Comandê pelo endereço oficial e tente de novo.",
+      );
     }
   });
 
   app.setErrorHandler((err, req, reply) => {
     if (err instanceof ZodError) {
       const message = err.issues[0]?.message ?? "Dados inválidos.";
-      return reply.status(400).send({ error: "validation_error", message, issues: err.issues });
+      return reply.status(400).send({
+        error: "validation_error",
+        message,
+        tip: "Confira os campos destacados e tente de novo.",
+        issues: err.issues,
+      });
     }
     if (err instanceof AppError) {
-      return reply.status(err.statusCode).send({ error: err.code, message: err.message });
+      return reply
+        .status(err.statusCode)
+        .send({ error: err.code, message: err.message, ...(err.tip ? { tip: err.tip } : {}) });
     }
     if ((err as { code?: string }).code === "FST_REQ_FILE_TOO_LARGE") {
-      return reply.status(400).send({ error: "arquivo_grande", message: "A foto deve ter no máximo 1 MB." });
+      return reply.status(400).send({
+        error: "arquivo_grande",
+        message: "A foto deve ter no máximo 1 MB.",
+        tip: "Use uma imagem JPG, PNG ou WebP menor que 1 MB.",
+      });
     }
     const statusCode = (err as { statusCode?: number }).statusCode;
-    const errorCode = (err as { code?: string; error?: string }).code ?? (err as { error?: string }).error;
-    if (statusCode === 429 || errorCode === "rate_limited" || errorCode === "FST_ERR_RATE_LIMITED") {
-      return reply.status(429).send({ error: "rate_limited", message: "Muitas tentativas. Tente de novo em instantes." });
+    const errorCode =
+      (err as { code?: string; error?: string }).code ?? (err as { error?: string }).error;
+    if (
+      statusCode === 429 ||
+      errorCode === "rate_limited" ||
+      errorCode === "FST_ERR_RATE_LIMITED"
+    ) {
+      return reply.status(429).send({
+        error: "rate_limited",
+        message: "Muitas tentativas. Tente de novo em instantes.",
+        tip: "Aguarde um minuto antes de tentar outra vez.",
+      });
     }
     req.log.error(err);
-    return reply.status(500).send({ error: "internal_error", message: "Erro interno." });
+    return reply.status(500).send({
+      error: "internal_error",
+      message: "Algo deu errado do nosso lado.",
+      tip: "Tente de novo. Se continuar, recarregue a página.",
+    });
   });
 
   app.get("/api/health", async () => ({ ok: true }));
@@ -227,17 +260,27 @@ export async function buildApp(config: AppConfig): Promise<FastifyInstance> {
     });
     // SPA fallback (non-API, non-uploads, non-ws)
     app.setNotFoundHandler(async (req, reply) => {
-      if (req.url.startsWith("/api") || req.url.startsWith("/ws") || req.url.startsWith("/uploads")) {
+      if (
+        req.url.startsWith("/api") ||
+        req.url.startsWith("/ws") ||
+        req.url.startsWith("/uploads")
+      ) {
         return reply.status(404).send({ error: "not_found", message: "Não encontrado." });
       }
       return reply.type("text/html").send(fs.readFileSync(path.join(webDist, "index.html")));
     });
   } else {
     app.setNotFoundHandler(async (req, reply) => {
-      if (req.url.startsWith("/api") || req.url.startsWith("/ws") || req.url.startsWith("/uploads")) {
+      if (
+        req.url.startsWith("/api") ||
+        req.url.startsWith("/ws") ||
+        req.url.startsWith("/uploads")
+      ) {
         return reply.status(404).send({ error: "not_found", message: "Não encontrado." });
       }
-      return reply.status(404).send({ error: "not_found", message: "Front não buildado. Rode npm run build." });
+      return reply
+        .status(404)
+        .send({ error: "not_found", message: "Front não buildado. Rode npm run build." });
     });
   }
 

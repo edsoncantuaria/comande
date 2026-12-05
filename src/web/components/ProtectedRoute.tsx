@@ -6,7 +6,15 @@ export function ProtectedRoute({ children }: { children: React.ReactNode }) {
   const location = useLocation();
   if (loading) {
     return (
-      <div style={{ minHeight: "100vh", display: "grid", placeItems: "center", color: "var(--ink-muted)", background: "var(--paper)" }}>
+      <div
+        style={{
+          minHeight: "100vh",
+          display: "grid",
+          placeItems: "center",
+          color: "var(--ink-muted)",
+          background: "var(--paper)",
+        }}
+      >
         <p>Carregando…</p>
       </div>
     );

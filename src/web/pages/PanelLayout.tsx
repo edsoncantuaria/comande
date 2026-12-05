@@ -21,26 +21,71 @@ export function PanelLayout() {
 
   return (
     <div className="page" style={{ background: "var(--paper)" }}>
-      <header style={{ borderBottom: "1px solid var(--line)", background: "rgba(250,246,240,.92)", backdropFilter: "blur(8px)", position: "sticky", top: 0, zIndex: 20 }}>
-        <div className="container-shell" style={{ minHeight: 68, display: "flex", alignItems: "center", justifyContent: "space-between", gap: 16, paddingBlock: 10, flexWrap: "wrap" }}>
+      <header
+        style={{
+          borderBottom: "1px solid var(--line)",
+          background: "rgba(250,246,240,.92)",
+          backdropFilter: "blur(8px)",
+          position: "sticky",
+          top: 0,
+          zIndex: 20,
+        }}
+      >
+        <div
+          className="container-shell"
+          style={{
+            minHeight: 68,
+            display: "flex",
+            alignItems: "center",
+            justifyContent: "space-between",
+            gap: 16,
+            paddingBlock: 10,
+            flexWrap: "wrap",
+          }}
+        >
           <div style={{ display: "flex", alignItems: "center", gap: 14, flexWrap: "wrap" }}>
-            <NavLink to="/painel" style={{ textDecoration: "none", display: "inline-flex", alignItems: "center", gap: 10, color: "var(--ink)" }}>
+            <NavLink
+              to="/painel"
+              style={{
+                textDecoration: "none",
+                display: "inline-flex",
+                alignItems: "center",
+                gap: 10,
+                color: "var(--ink)",
+              }}
+            >
               <BrandMark size={34} />
-              <span className="font-display" style={{ fontSize: 26, lineHeight: 1 }}>Comandê</span>
+              <span className="font-display" style={{ fontSize: 26, lineHeight: 1 }}>
+                Comandê
+              </span>
             </NavLink>
             {establishment && (
-              <span style={{ color: "var(--ink-muted)", fontSize: 14, borderLeft: "1px solid var(--line-strong)", paddingLeft: 14 }}>
+              <span
+                style={{
+                  color: "var(--ink-muted)",
+                  fontSize: 14,
+                  borderLeft: "1px solid var(--line-strong)",
+                  paddingLeft: 14,
+                }}
+              >
                 {establishment.name}
               </span>
             )}
           </div>
           <div style={{ display: "flex", alignItems: "center", gap: 10, flexWrap: "wrap" }}>
-            <NavLink to="/cozinha" className="btn btn-secondary btn-sm">Abrir cozinha</NavLink>
+            <NavLink to="/cozinha" className="btn btn-secondary btn-sm">
+              Abrir cozinha
+            </NavLink>
             <span style={{ fontSize: 14, color: "var(--ink-muted)" }}>{user?.name}</span>
-            <button className="btn btn-ghost btn-sm" onClick={onLogout}>Sair</button>
+            <button className="btn btn-ghost btn-sm" onClick={onLogout}>
+              Sair
+            </button>
           </div>
         </div>
-        <div className="container-shell" style={{ display: "flex", gap: 6, overflowX: "auto", paddingBottom: 10 }}>
+        <div
+          className="container-shell"
+          style={{ display: "flex", gap: 6, overflowX: "auto", paddingBottom: 10 }}
+        >
           {navItems.map((item) => (
             <NavLink
               key={item.to}

@@ -1,5 +1,9 @@
 import { describe, expect, it } from "vitest";
-import { calculateOrderTotal, validateGroupSelections, PricingError } from "../src/server/domain/pricing.js";
+import {
+  calculateOrderTotal,
+  validateGroupSelections,
+  PricingError,
+} from "../src/server/domain/pricing.js";
 import { assertTransition, canTransition, ORDER_STATUSES } from "../src/server/domain/status.js";
 import { dayKey, formatDailyNumber } from "../src/server/domain/daily-number.js";
 
@@ -11,9 +15,36 @@ describe("cálculo de total (domínio)", () => {
         unitPriceCents: 2890,
         quantity: 2,
         selectedOptions: [
-          { groupId: 1, groupName: "Pão", kind: "unica", minChoices: 1, maxChoices: 1, optionId: 2, optionName: "Pão de leite", priceCents: 200 },
-          { groupId: 2, groupName: "Adicionais", kind: "multipla", minChoices: 0, maxChoices: 3, optionId: 10, optionName: "Queijo", priceCents: 400 },
-          { groupId: 2, groupName: "Adicionais", kind: "multipla", minChoices: 0, maxChoices: 3, optionId: 11, optionName: "Bacon", priceCents: 500 },
+          {
+            groupId: 1,
+            groupName: "Pão",
+            kind: "unica",
+            minChoices: 1,
+            maxChoices: 1,
+            optionId: 2,
+            optionName: "Pão de leite",
+            priceCents: 200,
+          },
+          {
+            groupId: 2,
+            groupName: "Adicionais",
+            kind: "multipla",
+            minChoices: 0,
+            maxChoices: 3,
+            optionId: 10,
+            optionName: "Queijo",
+            priceCents: 400,
+          },
+          {
+            groupId: 2,
+            groupName: "Adicionais",
+            kind: "multipla",
+            minChoices: 0,
+            maxChoices: 3,
+            optionId: 11,
+            optionName: "Bacon",
+            priceCents: 500,
+          },
         ],
       },
     ]);
@@ -30,8 +61,26 @@ describe("cálculo de total (domínio)", () => {
           unitPriceCents: 1000,
           quantity: 1,
           selectedOptions: [
-            { groupId: 1, groupName: "Pão", kind: "unica", minChoices: 1, maxChoices: 1, optionId: 1, optionName: "A", priceCents: 0 },
-            { groupId: 1, groupName: "Pão", kind: "unica", minChoices: 1, maxChoices: 1, optionId: 2, optionName: "B", priceCents: 0 },
+            {
+              groupId: 1,
+              groupName: "Pão",
+              kind: "unica",
+              minChoices: 1,
+              maxChoices: 1,
+              optionId: 1,
+              optionName: "A",
+              priceCents: 0,
+            },
+            {
+              groupId: 1,
+              groupName: "Pão",
+              kind: "unica",
+              minChoices: 1,
+              maxChoices: 1,
+              optionId: 2,
+              optionName: "B",
+              priceCents: 0,
+            },
           ],
         },
       ]),
@@ -46,8 +95,26 @@ describe("cálculo de total (domínio)", () => {
           unitPriceCents: 1000,
           quantity: 1,
           selectedOptions: [
-            { groupId: 2, groupName: "Adicionais", kind: "multipla", minChoices: 0, maxChoices: 1, optionId: 10, optionName: "A", priceCents: 0 },
-            { groupId: 2, groupName: "Adicionais", kind: "multipla", minChoices: 0, maxChoices: 1, optionId: 11, optionName: "B", priceCents: 0 },
+            {
+              groupId: 2,
+              groupName: "Adicionais",
+              kind: "multipla",
+              minChoices: 0,
+              maxChoices: 1,
+              optionId: 10,
+              optionName: "A",
+              priceCents: 0,
+            },
+            {
+              groupId: 2,
+              groupName: "Adicionais",
+              kind: "multipla",
+              minChoices: 0,
+              maxChoices: 1,
+              optionId: 11,
+              optionName: "B",
+              priceCents: 0,
+            },
           ],
         },
       ]),
@@ -62,7 +129,16 @@ describe("cálculo de total (domínio)", () => {
           unitPriceCents: 1000,
           quantity: 1,
           selectedOptions: [
-            { groupId: 2, groupName: "Complementos", kind: "multipla", minChoices: 2, maxChoices: 3, optionId: 10, optionName: "A", priceCents: 0 },
+            {
+              groupId: 2,
+              groupName: "Complementos",
+              kind: "multipla",
+              minChoices: 2,
+              maxChoices: 3,
+              optionId: 10,
+              optionName: "A",
+              priceCents: 0,
+            },
           ],
         },
       ]),
@@ -77,8 +153,26 @@ describe("cálculo de total (domínio)", () => {
           unitPriceCents: 1000,
           quantity: 1,
           selectedOptions: [
-            { groupId: 2, groupName: "Adicionais", kind: "multipla", minChoices: 0, maxChoices: 3, optionId: 10, optionName: "A", priceCents: 100 },
-            { groupId: 2, groupName: "Adicionais", kind: "multipla", minChoices: 0, maxChoices: 3, optionId: 10, optionName: "A", priceCents: 100 },
+            {
+              groupId: 2,
+              groupName: "Adicionais",
+              kind: "multipla",
+              minChoices: 0,
+              maxChoices: 3,
+              optionId: 10,
+              optionName: "A",
+              priceCents: 100,
+            },
+            {
+              groupId: 2,
+              groupName: "Adicionais",
+              kind: "multipla",
+              minChoices: 0,
+              maxChoices: 3,
+              optionId: 10,
+              optionName: "A",
+              priceCents: 100,
+            },
           ],
         },
       ]),
@@ -86,25 +180,57 @@ describe("cálculo de total (domínio)", () => {
   });
 
   it("rejeita quantidade zero, negativa ou acima de 99", () => {
-    expect(() => calculateOrderTotal([{ name: "X", unitPriceCents: 100, quantity: 0, selectedOptions: [] }])).toThrow(PricingError);
-    expect(() => calculateOrderTotal([{ name: "X", unitPriceCents: 100, quantity: -1, selectedOptions: [] }])).toThrow(PricingError);
-    expect(() => calculateOrderTotal([{ name: "X", unitPriceCents: 100, quantity: 100, selectedOptions: [] }])).toThrow(PricingError);
+    expect(() =>
+      calculateOrderTotal([{ name: "X", unitPriceCents: 100, quantity: 0, selectedOptions: [] }]),
+    ).toThrow(PricingError);
+    expect(() =>
+      calculateOrderTotal([{ name: "X", unitPriceCents: 100, quantity: -1, selectedOptions: [] }]),
+    ).toThrow(PricingError);
+    expect(() =>
+      calculateOrderTotal([{ name: "X", unitPriceCents: 100, quantity: 100, selectedOptions: [] }]),
+    ).toThrow(PricingError);
   });
 
   it("rejeita preço unitário inválido", () => {
-    expect(() => calculateOrderTotal([{ name: "X", unitPriceCents: -1, quantity: 1, selectedOptions: [] }])).toThrow(PricingError);
-    expect(() => calculateOrderTotal([{ name: "X", unitPriceCents: 1.5, quantity: 1, selectedOptions: [] }])).toThrow(PricingError);
+    expect(() =>
+      calculateOrderTotal([{ name: "X", unitPriceCents: -1, quantity: 1, selectedOptions: [] }]),
+    ).toThrow(PricingError);
+    expect(() =>
+      calculateOrderTotal([{ name: "X", unitPriceCents: 1.5, quantity: 1, selectedOptions: [] }]),
+    ).toThrow(PricingError);
   });
 });
 
 describe("validação de grupos de opção (domínio)", () => {
   const groups = [
-    { id: 1, name: "Tamanho", kind: "unica" as const, minChoices: 1, maxChoices: 1, optionIds: [10, 11] },
-    { id: 2, name: "Extras", kind: "multipla" as const, minChoices: 0, maxChoices: 2, optionIds: [20, 21, 22] },
+    {
+      id: 1,
+      name: "Tamanho",
+      kind: "unica" as const,
+      minChoices: 1,
+      maxChoices: 1,
+      optionIds: [10, 11],
+    },
+    {
+      id: 2,
+      name: "Extras",
+      kind: "multipla" as const,
+      minChoices: 0,
+      maxChoices: 2,
+      optionIds: [20, 21, 22],
+    },
   ];
 
   it("aceita seleção válida de única e múltipla", () => {
-    expect(() => validateGroupSelections(groups, new Map([[1, [10]], [2, [20, 21]]]))).not.toThrow();
+    expect(() =>
+      validateGroupSelections(
+        groups,
+        new Map([
+          [1, [10]],
+          [2, [20, 21]],
+        ]),
+      ),
+    ).not.toThrow();
   });
 
   it("rejeita grupo obrigatório ausente", () => {
@@ -116,19 +242,46 @@ describe("validação de grupos de opção (domínio)", () => {
   });
 
   it("rejeita grupo desconhecido enviado pelo cliente", () => {
-    expect(() => validateGroupSelections(groups, new Map([[1, [10]], [999, [1]]]))).toThrow(/inválido/);
+    expect(() =>
+      validateGroupSelections(
+        groups,
+        new Map([
+          [1, [10]],
+          [999, [1]],
+        ]),
+      ),
+    ).toThrow(/inválido/);
   });
 
   it("rejeita duplicata dentro do grupo", () => {
-    expect(() => validateGroupSelections(groups, new Map([[1, [10, 10]]]))).toThrow(/máximo|duplicada/);
+    expect(() => validateGroupSelections(groups, new Map([[1, [10, 10]]]))).toThrow(
+      /máximo|duplicada/,
+    );
   });
 
   it("rejeita múltipla acima do máximo", () => {
-    expect(() => validateGroupSelections(groups, new Map([[1, [10]], [2, [20, 21, 22]]]))).toThrow(/máximo/);
+    expect(() =>
+      validateGroupSelections(
+        groups,
+        new Map([
+          [1, [10]],
+          [2, [20, 21, 22]],
+        ]),
+      ),
+    ).toThrow(/máximo/);
   });
 
   it("rejeita múltipla abaixo do mínimo quando mínimo > 0", () => {
-    const g = [{ id: 3, name: "Molho", kind: "multipla" as const, minChoices: 2, maxChoices: 3, optionIds: [30, 31, 32] }];
+    const g = [
+      {
+        id: 3,
+        name: "Molho",
+        kind: "multipla" as const,
+        minChoices: 2,
+        maxChoices: 3,
+        optionIds: [30, 31, 32],
+      },
+    ];
     expect(() => validateGroupSelections(g, new Map([[3, [30]]]))).toThrow(/pelo menos/);
   });
 });

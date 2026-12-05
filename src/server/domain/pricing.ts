@@ -61,10 +61,14 @@ export function calculateLineTotal(input: PricedItemInput): PricedLine {
       throw new PricingError(`Selecione uma opção em "${first.groupName}".`);
     }
     if (count < first.minChoices) {
-      throw new PricingError(`Selecione pelo menos ${first.minChoices} opção(ões) em "${first.groupName}".`);
+      throw new PricingError(
+        `Selecione pelo menos ${first.minChoices} opção(ões) em "${first.groupName}".`,
+      );
     }
     if (count > first.maxChoices) {
-      throw new PricingError(`Selecione no máximo ${first.maxChoices} opção(ões) em "${first.groupName}".`);
+      throw new PricingError(
+        `Selecione no máximo ${first.maxChoices} opção(ões) em "${first.groupName}".`,
+      );
     }
     // no duplicate option ids
     const ids = new Set(opts.map((o) => o.optionId));
@@ -125,10 +129,14 @@ export function validateGroupSelections(
       if (group.minChoices === 1 && group.kind === "unica") {
         throw new PricingError(`Selecione uma opção em "${group.name}".`);
       }
-      throw new PricingError(`Selecione pelo menos ${group.minChoices} opção(ões) em "${group.name}".`);
+      throw new PricingError(
+        `Selecione pelo menos ${group.minChoices} opção(ões) em "${group.name}".`,
+      );
     }
     if (selected.length > group.maxChoices) {
-      throw new PricingError(`Selecione no máximo ${group.maxChoices} opção(ões) em "${group.name}".`);
+      throw new PricingError(
+        `Selecione no máximo ${group.maxChoices} opção(ões) em "${group.name}".`,
+      );
     }
     for (const optId of selected) {
       if (!group.optionIds.includes(optId)) {

@@ -25,9 +25,11 @@ export function registerReportRoutes(app: FastifyInstance): void {
     if (!from || !to) throw badRequest("Informe o período (de/até) no formato AAAA-MM-DD.");
     if (from > to) throw badRequest("Período inválido.");
 
-    const orders = db.prepare(
-      `SELECT * FROM orders WHERE establishment_id = ? AND day_key >= ? AND day_key <= ? ORDER BY created_at ASC`
-    ).all(establishmentId, from, to) as Array<Record<string, unknown>>;
+    const orders = db
+      .prepare(
+        `SELECT * FROM orders WHERE establishment_id = ? AND day_key >= ? AND day_key <= ? ORDER BY created_at ASC`,
+      )
+      .all(establishmentId, from, to) as Array<Record<string, unknown>>;
 
     const valid = orders.filter((o) => o.status !== "cancelado");
     const totalOrders = valid.length;
@@ -38,22 +40,28 @@ export function registerReportRoutes(app: FastifyInstance): void {
     const readyTimes: number[] = [];
     for (const o of orders) {
       if (o.ready_at && o.created_at) {
-        const ms = new Date(String(o.ready_at)).getTime() - new Date(String(o.created_at)).getTime();
+        const ms =
+          new Date(String(o.ready_at)).getTime() - new Date(String(o.created_at)).getTime();
         if (ms >= 0) readyTimes.push(ms / 60000);
       }
     }
-    const avgReadyMinutes = readyTimes.length > 0 ? Math.round((readyTimes.reduce((a, b) => a + b, 0) / readyTimes.length) * 10) / 10 : null;
+    const avgReadyMinutes =
+      readyTimes.length > 0
+        ? Math.round((readyTimes.reduce((a, b) => a + b, 0) / readyTimes.length) * 10) / 10
+        : null;
 
     // top items
-    const topRows = db.prepare(
-      `SELECT oi.name_snapshot as name, SUM(oi.quantity) as qty, SUM(oi.line_total_cents) as total_cents
+    const topRows = db
+      .prepare(
+        `SELECT oi.name_snapshot as name, SUM(oi.quantity) as qty, SUM(oi.line_total_cents) as total_cents
        FROM order_items oi
        JOIN orders o ON o.id = oi.order_id
        WHERE o.establishment_id = ? AND o.day_key >= ? AND o.day_key <= ? AND o.status != 'cancelado'
        GROUP BY oi.name_snapshot
        ORDER BY qty DESC, total_cents DESC
-       LIMIT 10`
-    ).all(establishmentId, from, to) as Array<Record<string, unknown>>;
+       LIMIT 10`,
+      )
+      .all(establishmentId, from, to) as Array<Record<string, unknown>>;
 
     const statusCounts = {
       novo: orders.filter((o) => o.status === "novo").length,
@@ -70,7 +78,11 @@ export function registerReportRoutes(app: FastifyInstance): void {
       avgTicketCents,
       avgReadyMinutes,
       statusCounts,
-      topItems: topRows.map((r) => ({ name: r.name, quantity: Number(r.qty), totalCents: Number(r.total_cents) })),
+      topItems: topRows.map((r) => ({
+        name: r.name,
+        quantity: Number(r.qty),
+        totalCents: Number(r.total_cents),
+      })),
     };
   });
 
@@ -82,29 +94,44 @@ export function registerReportRoutes(app: FastifyInstance): void {
     if (!from || !to) throw badRequest("Informe o período (de/até) no formato AAAA-MM-DD.");
     if (from > to) throw badRequest("Período inválido.");
 
-    const rows = db.prepare(
-      `SELECT o.daily_number, o.day_key, o.created_at, o.status, o.origin, t.name as table_name, o.customer_name, o.total_cents, o.cancel_reason
+    const rows = db
+      .prepare(
+        `SELECT o.daily_number, o.day_key, o.created_at, o.status, o.origin, t.name as table_name, o.customer_name, o.total_cents, o.cancel_reason
        FROM orders o LEFT JOIN tables t ON t.id = o.table_id
        WHERE o.establishment_id = ? AND o.day_key >= ? AND o.day_key <= ?
-       ORDER BY o.created_at ASC`
-    ).all(establishmentId, from, to) as Array<Record<string, unknown>>;
+       ORDER BY o.created_at ASC`,
+      )
+      .all(establishmentId, from, to) as Array<Record<string, unknown>>;
 
-    const header = ["numero", "data", "criado_em", "status", "origem", "mesa", "cliente", "total_centavos", "total_reais", "motivo_cancelamento"];
+    const header = [
+      "numero",
+      "data",
+      "criado_em",
+      "status",
+      "origem",
+      "mesa",
+      "cliente",
+      "total_centavos",
+      "total_reais",
+      "motivo_cancelamento",
+    ];
     const lines = [header.join(";")];
     for (const r of rows) {
       const total = Number(r.total_cents);
-      lines.push([
-        csvEscape(`#${String(r.daily_number).padStart(3, "0")}`),
-        csvEscape(String(r.day_key)),
-        csvEscape(String(r.created_at)),
-        csvEscape(String(r.status)),
-        csvEscape(String(r.origin)),
-        csvEscape((r.table_name as string | null) ?? ""),
-        csvEscape((r.customer_name as string | null) ?? ""),
-        csvEscape(total),
-        csvEscape((total / 100).toFixed(2).replace(".", ",")),
-        csvEscape((r.cancel_reason as string | null) ?? ""),
-      ].join(";"));
+      lines.push(
+        [
+          csvEscape(`#${String(r.daily_number).padStart(3, "0")}`),
+          csvEscape(String(r.day_key)),
+          csvEscape(String(r.created_at)),
+          csvEscape(String(r.status)),
+          csvEscape(String(r.origin)),
+          csvEscape((r.table_name as string | null) ?? ""),
+          csvEscape((r.customer_name as string | null) ?? ""),
+          csvEscape(total),
+          csvEscape((total / 100).toFixed(2).replace(".", ",")),
+          csvEscape((r.cancel_reason as string | null) ?? ""),
+        ].join(";"),
+      );
     }
     const bom = "\uFEFF";
     const csv = bom + lines.join("\n") + "\n";

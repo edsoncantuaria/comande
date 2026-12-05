@@ -37,29 +37,92 @@ export function RegisterPage() {
     <AuthShell
       title="Criar conta"
       subtitle="Comece com o essencial. Você ajusta o cardápio e as mesas em seguida."
-      footer={<p>Já tem conta? <Link to="/entrar" style={{ color: "var(--terra-text)", fontWeight: 600 }}>Entrar</Link></p>}
+      footer={
+        <p>
+          Já tem conta?{" "}
+          <Link to="/entrar" style={{ color: "var(--terra-text)", fontWeight: 600 }}>
+            Entrar
+          </Link>
+        </p>
+      }
     >
       <form onSubmit={onSubmit} style={{ display: "grid", gap: 16 }}>
-        {error && <div className="notice notice-error" role="alert">{error}</div>}
+        {error && (
+          <div className="notice notice-error" role="alert">
+            {error}
+          </div>
+        )}
         <div className="field">
-          <label className="field-label" htmlFor="name">Seu nome</label>
-          <input className="input" id="name" required maxLength={80} value={name} onChange={(e) => setName(e.target.value)} autoComplete="name" />
+          <label className="field-label" htmlFor="name">
+            Seu nome
+          </label>
+          <input
+            className="input"
+            id="name"
+            required
+            maxLength={80}
+            value={name}
+            onChange={(e) => setName(e.target.value)}
+            autoComplete="name"
+          />
         </div>
         <div className="field">
-          <label className="field-label" htmlFor="establishmentName">Nome da casa</label>
-          <input className="input" id="establishmentName" required maxLength={80} value={establishmentName} onChange={(e) => setEstablishmentName(e.target.value)} placeholder="Ex.: Cantina do Largo" />
+          <label className="field-label" htmlFor="establishmentName">
+            Nome da casa
+          </label>
+          <input
+            className="input"
+            id="establishmentName"
+            required
+            maxLength={80}
+            value={establishmentName}
+            onChange={(e) => setEstablishmentName(e.target.value)}
+            placeholder="Ex.: Cantina do Largo"
+          />
         </div>
         <div className="field">
-          <label className="field-label" htmlFor="city">Cidade (opcional)</label>
-          <input className="input" id="city" maxLength={80} value={city} onChange={(e) => setCity(e.target.value)} autoComplete="address-level2" />
+          <label className="field-label" htmlFor="city">
+            Cidade (opcional)
+          </label>
+          <input
+            className="input"
+            id="city"
+            maxLength={80}
+            value={city}
+            onChange={(e) => setCity(e.target.value)}
+            autoComplete="address-level2"
+          />
         </div>
         <div className="field">
-          <label className="field-label" htmlFor="email">E-mail</label>
-          <input className="input" id="email" type="email" required maxLength={254} value={email} onChange={(e) => setEmail(e.target.value)} autoComplete="email" />
+          <label className="field-label" htmlFor="email">
+            E-mail
+          </label>
+          <input
+            className="input"
+            id="email"
+            type="email"
+            required
+            maxLength={254}
+            value={email}
+            onChange={(e) => setEmail(e.target.value)}
+            autoComplete="email"
+          />
         </div>
         <div className="field">
-          <label className="field-label" htmlFor="password">Senha</label>
-          <input className="input" id="password" type="password" required minLength={8} maxLength={200} value={password} onChange={(e) => setPassword(e.target.value)} autoComplete="new-password" />
+          <label className="field-label" htmlFor="password">
+            Senha
+          </label>
+          <input
+            className="input"
+            id="password"
+            type="password"
+            required
+            minLength={8}
+            maxLength={200}
+            value={password}
+            onChange={(e) => setPassword(e.target.value)}
+            autoComplete="new-password"
+          />
           <p className="field-hint">Pelo menos 8 caracteres.</p>
         </div>
         <button className="btn btn-primary btn-block" type="submit" disabled={loading}>

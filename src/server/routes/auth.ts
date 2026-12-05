@@ -1,7 +1,24 @@
 import type { FastifyInstance } from "fastify";
 import { z } from "zod";
-import { hashPassword, verifyPassword, normalizeEmail, isValidEmail, validatePassword, createToken, hashToken, slugify } from "../lib/auth.js";
-import { createSession, setSessionCookie, clearSessionCookie, requireAuth, getSessionUser, getCookieName, deleteSession } from "../lib/session.js";
+import {
+  hashPassword,
+  verifyPassword,
+  normalizeEmail,
+  isValidEmail,
+  validatePassword,
+  createToken,
+  hashToken,
+  slugify,
+} from "../lib/auth.js";
+import {
+  createSession,
+  setSessionCookie,
+  clearSessionCookie,
+  requireAuth,
+  getSessionUser,
+  getCookieName,
+  deleteSession,
+} from "../lib/session.js";
 import { nowIso, transaction } from "../db/database.js";
 import { badRequest, conflict, unauthorized } from "../lib/errors.js";
 import { buildPasswordResetEmail } from "../lib/mailer.js";
@@ -60,13 +77,17 @@ export function registerAuthRoutes(app: FastifyInstance): void {
     const city = (body.city ?? "").trim();
     if (establishmentName.length < 2) throw badRequest("Informe o nome da casa.");
 
-    const existing = db.prepare("SELECT id FROM users WHERE email = ?").get(email) as { id: number } | undefined;
+    const existing = db.prepare("SELECT id FROM users WHERE email = ?").get(email) as
+      | { id: number }
+      | undefined;
     if (existing) throw conflict("Este e-mail já está cadastrado.", "email_exists");
 
     const baseSlug = slugify(establishmentName) || "casa";
     let slug = baseSlug;
     for (let i = 2; i < 100; i++) {
-      const hit = db.prepare("SELECT id FROM establishments WHERE slug = ?").get(slug) as { id: number } | undefined;
+      const hit = db.prepare("SELECT id FROM establishments WHERE slug = ?").get(slug) as
+        | { id: number }
+        | undefined;
       if (!hit) break;
       slug = `${baseSlug}-${i}`;
     }
@@ -87,7 +108,9 @@ export function registerAuthRoutes(app: FastifyInstance): void {
 
     const token = createSession(db, userId);
     setSessionCookie(reply, token);
-    const user = db.prepare("SELECT id, name, email, created_at FROM users WHERE id = ?").get(userId) as { id: number; name: string; email: string; created_at: string };
+    const user = db
+      .prepare("SELECT id, name, email, created_at FROM users WHERE id = ?")
+      .get(userId) as { id: number; name: string; email: string; created_at: string };
     return reply.status(201).send({ user: safeUser(user) });
   });
 
@@ -96,7 +119,9 @@ export function registerAuthRoutes(app: FastifyInstance): void {
     const email = normalizeEmail(body.email);
     const row = db
       .prepare("SELECT id, name, email, password_hash, created_at FROM users WHERE email = ?")
-      .get(email) as { id: number; name: string; email: string; password_hash: string; created_at: string } | undefined;
+      .get(email) as
+      | { id: number; name: string; email: string; password_hash: string; created_at: string }
+      | undefined;
     // same message to avoid leaking existence
     if (!row || !verifyPassword(body.password, row.password_hash)) {
       throw unauthorized("E-mail ou senha incorretos.");
@@ -118,13 +143,17 @@ export function registerAuthRoutes(app: FastifyInstance): void {
     if (!session) return reply.send({ user: null, establishment: null });
     const user = db
       .prepare("SELECT id, name, email, created_at FROM users WHERE id = ?")
-      .get(session.userId) as { id: number; name: string; email: string; created_at: string } | undefined;
+      .get(session.userId) as
+      | { id: number; name: string; email: string; created_at: string }
+      | undefined;
     if (!user) {
       clearSessionCookie(reply);
       return reply.send({ user: null, establishment: null });
     }
     const est = db
-      .prepare("SELECT id, name, slug, city, whatsapp, is_open, service_fee_percent, kds_attention_min, kds_late_min, created_at FROM establishments WHERE owner_user_id = ?")
+      .prepare(
+        "SELECT id, name, slug, city, whatsapp, is_open, service_fee_percent, kds_attention_min, kds_late_min, created_at FROM establishments WHERE owner_user_id = ?",
+      )
       .get(user.id) as Record<string, unknown> | undefined;
     return reply.send({
       user: safeUser(user),
@@ -149,9 +178,9 @@ export function registerAuthRoutes(app: FastifyInstance): void {
     const body = forgotSchema.parse(req.body);
     const email = normalizeEmail(body.email);
     // Always respond ok to avoid account enumeration
-    const user = db
-      .prepare("SELECT id, name, email FROM users WHERE email = ?")
-      .get(email) as { id: number; name: string; email: string } | undefined;
+    const user = db.prepare("SELECT id, name, email FROM users WHERE email = ?").get(email) as
+      | { id: number; name: string; email: string }
+      | undefined;
     if (user) {
       const rawToken = createToken(32);
       const tokenHash = hashToken(rawToken);
@@ -164,7 +193,10 @@ export function registerAuthRoutes(app: FastifyInstance): void {
       const mail = buildPasswordResetEmail({ name: user.name, resetUrl, expiresMinutes: 60 });
       await app.deps.mailer.send({ to: user.email, ...mail });
     }
-    return reply.send({ ok: true, message: "Se o e-mail estiver cadastrado, você receberá um link para redefinir a senha." });
+    return reply.send({
+      ok: true,
+      message: "Se o e-mail estiver cadastrado, você receberá um link para redefinir a senha.",
+    });
   });
 
   app.post("/api/auth/reset-password", authLimit(app), async (req, reply) => {
@@ -177,7 +209,9 @@ export function registerAuthRoutes(app: FastifyInstance): void {
         `SELECT pr.id, pr.user_id, pr.expires_at, pr.used_at
          FROM password_resets pr WHERE pr.token_hash = ?`,
       )
-      .get(tokenHash) as { id: number; user_id: number; expires_at: string; used_at: string | null } | undefined;
+      .get(tokenHash) as
+      | { id: number; user_id: number; expires_at: string; used_at: string | null }
+      | undefined;
     if (!row || row.used_at || new Date(row.expires_at).getTime() <= Date.now()) {
       throw badRequest("Este link de redefinição é inválido ou expirou.", "reset_invalid");
     }
@@ -195,14 +229,19 @@ export function registerAuthRoutes(app: FastifyInstance): void {
     const body = changePasswordSchema.parse(req.body);
     const pwErr = validatePassword(body.newPassword);
     if (pwErr) throw badRequest(pwErr);
-    const user = db.prepare("SELECT id, password_hash FROM users WHERE id = ?").get(session.userId) as { id: number; password_hash: string } | undefined;
+    const user = db
+      .prepare("SELECT id, password_hash FROM users WHERE id = ?")
+      .get(session.userId) as { id: number; password_hash: string } | undefined;
     if (!user || !verifyPassword(body.currentPassword, user.password_hash)) {
       throw badRequest("Senha atual incorreta.");
     }
     const passwordHash = hashPassword(body.newPassword);
     transaction(db, () => {
       db.prepare("UPDATE users SET password_hash = ? WHERE id = ?").run(passwordHash, user.id);
-      db.prepare("DELETE FROM sessions WHERE user_id = ? AND id != ?").run(user.id, session.sessionId);
+      db.prepare("DELETE FROM sessions WHERE user_id = ? AND id != ?").run(
+        user.id,
+        session.sessionId,
+      );
     });
     return reply.send({ ok: true });
   });
@@ -210,7 +249,9 @@ export function registerAuthRoutes(app: FastifyInstance): void {
   app.post("/api/auth/delete-account", authLimit(app), async (req, reply) => {
     const session = requireAuth(db, req);
     const body = deleteAccountSchema.parse(req.body);
-    const user = db.prepare("SELECT id, password_hash FROM users WHERE id = ?").get(session.userId) as { id: number; password_hash: string } | undefined;
+    const user = db
+      .prepare("SELECT id, password_hash FROM users WHERE id = ?")
+      .get(session.userId) as { id: number; password_hash: string } | undefined;
     if (!user || !verifyPassword(body.password, user.password_hash)) {
       throw badRequest("Senha incorreta.");
     }

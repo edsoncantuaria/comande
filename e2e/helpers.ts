@@ -19,17 +19,24 @@ export async function saveShot(page: Page, name: string) {
 export async function expectNoHorizontalOverflow(page: Page) {
   const overflow = await page.evaluate(() => {
     const el = document.documentElement;
-    return { scrollWidth: el.scrollWidth, clientWidth: el.clientWidth, diff: el.scrollWidth - el.clientWidth };
+    return {
+      scrollWidth: el.scrollWidth,
+      clientWidth: el.clientWidth,
+      diff: el.scrollWidth - el.clientWidth,
+    };
   });
   expect(overflow.diff, `overflow horizontal: ${JSON.stringify(overflow)}`).toBeLessThanOrEqual(2);
 }
 
 export async function runAxe(page: Page, contextName: string) {
-  const results = await new AxeBuilder({ page })
-
-    .analyze();
-  const serious = results.violations.filter((v) => v.impact === "serious" || v.impact === "critical");
-  expect(serious, `Axe ${contextName}: ${JSON.stringify(serious.map((v) => ({ id: v.id, impact: v.impact, nodes: v.nodes.length })))}`).toEqual([]);
+  const results = await new AxeBuilder({ page }).analyze();
+  const serious = results.violations.filter(
+    (v) => v.impact === "serious" || v.impact === "critical",
+  );
+  expect(
+    serious,
+    `Axe ${contextName}: ${JSON.stringify(serious.map((v) => ({ id: v.id, impact: v.impact, nodes: v.nodes.length })))}`,
+  ).toEqual([]);
 }
 
 export async function loginAsDemo(page: Page) {
@@ -49,7 +56,10 @@ export async function login(page: Page, email: string, password: string) {
 }
 
 export function readLatestMail(to: string): string {
-  const files = fs.readdirSync(mailDir).filter((f) => f.endsWith(".eml.txt")).sort();
+  const files = fs
+    .readdirSync(mailDir)
+    .filter((f) => f.endsWith(".eml.txt"))
+    .sort();
   const matches = files
     .map((f) => ({ f, content: fs.readFileSync(path.join(mailDir, f), "utf8") }))
     .filter((m) => m.content.includes(`Para: ${to}`));
@@ -58,7 +68,9 @@ export function readLatestMail(to: string): string {
 }
 
 export function extractResetLink(mailContent: string): string {
-  const match = mailContent.match(/http:\/\/127\.0\.0\.1:18040\/redefinir-senha\?token=[A-Za-z0-9_%\-._~]+/);
+  const match = mailContent.match(
+    /http:\/\/127\.0\.0\.1:18040\/redefinir-senha\?token=[A-Za-z0-9_%\-._~]+/,
+  );
   if (!match) throw new Error("Link de redefinição não encontrado no e-mail");
   return match[0]!;
 }

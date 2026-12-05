@@ -38,11 +38,20 @@ async function makeApp(opts: Record<string, string> = {}) {
   return { app, config, dir };
 }
 
-async function registerAndLogin(app: FastifyInstance, data: { name: string; email: string; password: string; establishmentName: string; slug?: string }) {
+async function registerAndLogin(
+  app: FastifyInstance,
+  data: { name: string; email: string; password: string; establishmentName: string; slug?: string },
+) {
   const reg = await app.inject({
     method: "POST",
     url: "/api/auth/register",
-    payload: { name: data.name, email: data.email, password: data.password, establishmentName: data.establishmentName, city: "São Paulo" },
+    payload: {
+      name: data.name,
+      email: data.email,
+      password: data.password,
+      establishmentName: data.establishmentName,
+      city: "São Paulo",
+    },
   });
   expect(reg.statusCode).toBe(201);
   const cookie = cookieHeader(reg.headers["set-cookie"]);
@@ -52,36 +61,106 @@ async function registerAndLogin(app: FastifyInstance, data: { name: string; emai
       method: "PATCH",
       url: "/api/establishment",
       headers: { cookie },
-      payload: { name: data.establishmentName, slug: data.slug, city: "São Paulo", whatsapp: null, isOpen: true, serviceFeePercent: 0, kdsAttentionMin: 10, kdsLateMin: 20 },
+      payload: {
+        name: data.establishmentName,
+        slug: data.slug,
+        city: "São Paulo",
+        whatsapp: null,
+        isOpen: true,
+        serviceFeePercent: 0,
+        kdsAttentionMin: 10,
+        kdsLateMin: 20,
+      },
     });
   }
   return { cookie, user: reg.json().user as { id: number; email: string } };
 }
 
 async function setupMenu(app: FastifyInstance, cookie: string) {
-  const cat = await app.inject({ method: "POST", url: "/api/categories", headers: { cookie }, payload: { name: "Lanches" } });
+  const cat = await app.inject({
+    method: "POST",
+    url: "/api/categories",
+    headers: { cookie },
+    payload: { name: "Lanches" },
+  });
   const categoryId = cat.json().category.id as number;
-  const item = await app.inject({ method: "POST", url: `/api/categories/${categoryId}/items`, headers: { cookie }, payload: { categoryId, name: "Pão com picanha", description: "bom", priceCents: 2890, tags: [], available: true } });
+  const item = await app.inject({
+    method: "POST",
+    url: `/api/categories/${categoryId}/items`,
+    headers: { cookie },
+    payload: {
+      categoryId,
+      name: "Pão com picanha",
+      description: "bom",
+      priceCents: 2890,
+      tags: [],
+      available: true,
+    },
+  });
   const itemId = item.json().item.id as number;
-  const group = await app.inject({ method: "POST", url: `/api/items/${itemId}/option-groups`, headers: { cookie }, payload: { name: "Pão", kind: "unica", minChoices: 1, maxChoices: 1 } });
+  const group = await app.inject({
+    method: "POST",
+    url: `/api/items/${itemId}/option-groups`,
+    headers: { cookie },
+    payload: { name: "Pão", kind: "unica", minChoices: 1, maxChoices: 1 },
+  });
   const groupId = group.json().optionGroup.id as number;
-  const opt1 = await app.inject({ method: "POST", url: `/api/option-groups/${groupId}/options`, headers: { cookie }, payload: { name: "Francês", priceCents: 0 } });
-  const opt2 = await app.inject({ method: "POST", url: `/api/option-groups/${groupId}/options`, headers: { cookie }, payload: { name: "Pão de leite", priceCents: 200 } });
-  const table = await app.inject({ method: "POST", url: "/api/tables", headers: { cookie }, payload: { name: "Mesa 01" } });
+  const opt1 = await app.inject({
+    method: "POST",
+    url: `/api/option-groups/${groupId}/options`,
+    headers: { cookie },
+    payload: { name: "Francês", priceCents: 0 },
+  });
+  const opt2 = await app.inject({
+    method: "POST",
+    url: `/api/option-groups/${groupId}/options`,
+    headers: { cookie },
+    payload: { name: "Pão de leite", priceCents: 200 },
+  });
+  const table = await app.inject({
+    method: "POST",
+    url: "/api/tables",
+    headers: { cookie },
+    payload: { name: "Mesa 01" },
+  });
   const tableId = table.json().table.id as number;
   const tables = await app.inject({ method: "GET", url: "/api/tables", headers: { cookie } });
-  const tableRow = (tables.json().tables as Array<{ id: number; code: string }>).find((t) => t.id === tableId)!;
-  return { categoryId, itemId, groupId, optionIds: [opt1.json().option.id as number, opt2.json().option.id as number], tableId, tableCode: tableRow.code };
+  const tableRow = (tables.json().tables as Array<{ id: number; code: string }>).find(
+    (t) => t.id === tableId,
+  )!;
+  return {
+    categoryId,
+    itemId,
+    groupId,
+    optionIds: [opt1.json().option.id as number, opt2.json().option.id as number],
+    tableId,
+    tableCode: tableRow.code,
+  };
 }
 
 describe("integração API", () => {
   let ctx: Awaited<ReturnType<typeof makeApp>>;
-  beforeEach(async () => { ctx = await makeApp(); });
-  afterEach(async () => { await ctx.app.close(); fs.rmSync(ctx.dir, { recursive: true, force: true }); });
+  beforeEach(async () => {
+    ctx = await makeApp();
+  });
+  afterEach(async () => {
+    await ctx.app.close();
+    fs.rmSync(ctx.dir, { recursive: true, force: true });
+  });
 
   it("recuperação de senha real: solicita, lê token do log e redefine", async () => {
-    await registerAndLogin(ctx.app, { name: "Ana", email: "ana@casa.com", password: "segredo123", establishmentName: "Casa Ana", slug: "casa-ana" });
-    const forgot = await ctx.app.inject({ method: "POST", url: "/api/auth/forgot-password", payload: { email: "ana@casa.com" } });
+    await registerAndLogin(ctx.app, {
+      name: "Ana",
+      email: "ana@casa.com",
+      password: "segredo123",
+      establishmentName: "Casa Ana",
+      slug: "casa-ana",
+    });
+    const forgot = await ctx.app.inject({
+      method: "POST",
+      url: "/api/auth/forgot-password",
+      payload: { email: "ana@casa.com" },
+    });
     expect(forgot.statusCode).toBe(200);
 
     const sent = ctx.app.deps.mailer.sent();
@@ -91,35 +170,76 @@ describe("integração API", () => {
     expect(match).toBeTruthy();
     const token = decodeURIComponent(match![1]!);
 
-    const reset = await ctx.app.inject({ method: "POST", url: "/api/auth/reset-password", payload: { token, password: "nova-senha-123" } });
+    const reset = await ctx.app.inject({
+      method: "POST",
+      url: "/api/auth/reset-password",
+      payload: { token, password: "nova-senha-123" },
+    });
     expect(reset.statusCode).toBe(200);
 
-    const badLogin = await ctx.app.inject({ method: "POST", url: "/api/auth/login", payload: { email: "ana@casa.com", password: "segredo123" } });
+    const badLogin = await ctx.app.inject({
+      method: "POST",
+      url: "/api/auth/login",
+      payload: { email: "ana@casa.com", password: "segredo123" },
+    });
     expect(badLogin.statusCode).toBe(401);
 
-    const goodLogin = await ctx.app.inject({ method: "POST", url: "/api/auth/login", payload: { email: "ana@casa.com", password: "nova-senha-123" } });
+    const goodLogin = await ctx.app.inject({
+      method: "POST",
+      url: "/api/auth/login",
+      payload: { email: "ana@casa.com", password: "nova-senha-123" },
+    });
     expect(goodLogin.statusCode).toBe(200);
 
     // token não pode ser reutilizado
-    const reuse = await ctx.app.inject({ method: "POST", url: "/api/auth/reset-password", payload: { token, password: "outra-senha-123" } });
+    const reuse = await ctx.app.inject({
+      method: "POST",
+      url: "/api/auth/reset-password",
+      payload: { token, password: "outra-senha-123" },
+    });
     expect(reuse.statusCode).toBe(400);
   });
 
   it("bloqueia IDOR entre estabelecimentos", async () => {
-    const a = await registerAndLogin(ctx.app, { name: "Ana", email: "a@a.com", password: "segredo123", establishmentName: "Casa A", slug: "casa-a" });
-    const b = await registerAndLogin(ctx.app, { name: "Beto", email: "b@b.com", password: "segredo123", establishmentName: "Casa B", slug: "casa-b" });
+    const a = await registerAndLogin(ctx.app, {
+      name: "Ana",
+      email: "a@a.com",
+      password: "segredo123",
+      establishmentName: "Casa A",
+      slug: "casa-a",
+    });
+    const b = await registerAndLogin(ctx.app, {
+      name: "Beto",
+      email: "b@b.com",
+      password: "segredo123",
+      establishmentName: "Casa B",
+      slug: "casa-b",
+    });
     const menuA = await setupMenu(ctx.app, a.cookie);
 
     // B não pode editar item de A
-    const patch = await ctx.app.inject({ method: "PATCH", url: `/api/items/${menuA.itemId}`, headers: { cookie: b.cookie }, payload: { name: "Hackeado" } });
+    const patch = await ctx.app.inject({
+      method: "PATCH",
+      url: `/api/items/${menuA.itemId}`,
+      headers: { cookie: b.cookie },
+      payload: { name: "Hackeado" },
+    });
     expect(patch.statusCode).toBe(404);
 
     // B não pode apagar mesa de A
-    const del = await ctx.app.inject({ method: "DELETE", url: `/api/tables/${menuA.tableId}`, headers: { cookie: b.cookie } });
+    const del = await ctx.app.inject({
+      method: "DELETE",
+      url: `/api/tables/${menuA.tableId}`,
+      headers: { cookie: b.cookie },
+    });
     expect(del.statusCode).toBe(404);
 
     // B não pode ver QR de A
-    const qr = await ctx.app.inject({ method: "GET", url: `/api/tables/${menuA.tableId}/qr.svg`, headers: { cookie: b.cookie } });
+    const qr = await ctx.app.inject({
+      method: "GET",
+      url: `/api/tables/${menuA.tableId}/qr.svg`,
+      headers: { cookie: b.cookie },
+    });
     expect(qr.statusCode).toBe(404);
 
     // B não pode mudar pedido de A
@@ -127,50 +247,147 @@ describe("integração API", () => {
     const order = await ctx.app.inject({
       method: "POST",
       url: `/api/public/c/casa-a/m/${menuA.tableCode}/orders`,
-      payload: { customerName: "Cliente", note: "", items: [{ menuItemId: menuA.itemId, quantity: 1, note: "", selectedOptionIds: [menuA.optionIds[0]] }] },
+      payload: {
+        customerName: "Cliente",
+        note: "",
+        items: [
+          {
+            menuItemId: menuA.itemId,
+            quantity: 1,
+            note: "",
+            selectedOptionIds: [menuA.optionIds[0]],
+          },
+        ],
+      },
     });
     expect(order.statusCode).toBe(201);
     const orderId = order.json().order.id;
-    const status = await ctx.app.inject({ method: "PATCH", url: `/api/orders/${orderId}/status`, headers: { cookie: b.cookie }, payload: { status: "preparando" } });
+    const status = await ctx.app.inject({
+      method: "PATCH",
+      url: `/api/orders/${orderId}/status`,
+      headers: { cookie: b.cookie },
+      payload: { status: "preparando" },
+    });
     expect(status.statusCode).toBe(404);
   });
 
   it("recusa pedido quando casa fechada e quando item indisponível", async () => {
-    const a = await registerAndLogin(ctx.app, { name: "Ana", email: "a2@a.com", password: "segredo123", establishmentName: "Casa A2", slug: "casa-a2" });
+    const a = await registerAndLogin(ctx.app, {
+      name: "Ana",
+      email: "a2@a.com",
+      password: "segredo123",
+      establishmentName: "Casa A2",
+      slug: "casa-a2",
+    });
     const menu = await setupMenu(ctx.app, a.cookie);
 
     // item indisponível
-    await ctx.app.inject({ method: "PATCH", url: `/api/items/${menu.itemId}`, headers: { cookie: a.cookie }, payload: { available: false } });
-    const unavail = await ctx.app.inject({ method: "POST", url: `/api/public/c/casa-a2/m/${menu.tableCode}/orders`, payload: { items: [{ menuItemId: menu.itemId, quantity: 1, selectedOptionIds: [menu.optionIds[0]] }] } });
+    await ctx.app.inject({
+      method: "PATCH",
+      url: `/api/items/${menu.itemId}`,
+      headers: { cookie: a.cookie },
+      payload: { available: false },
+    });
+    const unavail = await ctx.app.inject({
+      method: "POST",
+      url: `/api/public/c/casa-a2/m/${menu.tableCode}/orders`,
+      payload: {
+        items: [{ menuItemId: menu.itemId, quantity: 1, selectedOptionIds: [menu.optionIds[0]] }],
+      },
+    });
     expect(unavail.statusCode).toBe(400);
     expect(unavail.json().message).toMatch(/não está disponível/);
 
     // reativa item e fecha casa
-    await ctx.app.inject({ method: "PATCH", url: `/api/items/${menu.itemId}`, headers: { cookie: a.cookie }, payload: { available: true } });
-    await ctx.app.inject({ method: "PATCH", url: "/api/establishment", headers: { cookie: a.cookie }, payload: { name: "Casa A2", slug: "casa-a2", city: "São Paulo", whatsapp: null, isOpen: false, serviceFeePercent: 0, kdsAttentionMin: 10, kdsLateMin: 20 } });
-    const closed = await ctx.app.inject({ method: "POST", url: `/api/public/c/casa-a2/m/${menu.tableCode}/orders`, payload: { items: [{ menuItemId: menu.itemId, quantity: 1, selectedOptionIds: [menu.optionIds[0]] }] } });
+    await ctx.app.inject({
+      method: "PATCH",
+      url: `/api/items/${menu.itemId}`,
+      headers: { cookie: a.cookie },
+      payload: { available: true },
+    });
+    await ctx.app.inject({
+      method: "PATCH",
+      url: "/api/establishment",
+      headers: { cookie: a.cookie },
+      payload: {
+        name: "Casa A2",
+        slug: "casa-a2",
+        city: "São Paulo",
+        whatsapp: null,
+        isOpen: false,
+        serviceFeePercent: 0,
+        kdsAttentionMin: 10,
+        kdsLateMin: 20,
+      },
+    });
+    const closed = await ctx.app.inject({
+      method: "POST",
+      url: `/api/public/c/casa-a2/m/${menu.tableCode}/orders`,
+      payload: {
+        items: [{ menuItemId: menu.itemId, quantity: 1, selectedOptionIds: [menu.optionIds[0]] }],
+      },
+    });
     expect(closed.statusCode).toBe(400);
     expect(closed.json().message).toMatch(/fechada/);
   });
 
   it("aplica cooldown por mesa (anti-abuso)", async () => {
-    const a = await registerAndLogin(ctx.app, { name: "Ana", email: "a3@a.com", password: "segredo123", establishmentName: "Casa A3", slug: "casa-a3" });
+    const a = await registerAndLogin(ctx.app, {
+      name: "Ana",
+      email: "a3@a.com",
+      password: "segredo123",
+      establishmentName: "Casa A3",
+      slug: "casa-a3",
+    });
     const menu = await setupMenu(ctx.app, a.cookie);
-    const payload = { items: [{ menuItemId: menu.itemId, quantity: 1, selectedOptionIds: [menu.optionIds[0]] }] };
-    const first = await ctx.app.inject({ method: "POST", url: `/api/public/c/casa-a3/m/${menu.tableCode}/orders`, payload });
+    const payload = {
+      items: [{ menuItemId: menu.itemId, quantity: 1, selectedOptionIds: [menu.optionIds[0]] }],
+    };
+    const first = await ctx.app.inject({
+      method: "POST",
+      url: `/api/public/c/casa-a3/m/${menu.tableCode}/orders`,
+      payload,
+    });
     expect(first.statusCode).toBe(201);
-    const second = await ctx.app.inject({ method: "POST", url: `/api/public/c/casa-a3/m/${menu.tableCode}/orders`, payload });
+    const second = await ctx.app.inject({
+      method: "POST",
+      url: `/api/public/c/casa-a3/m/${menu.tableCode}/orders`,
+      payload,
+    });
     expect(second.statusCode).toBe(429);
     expect(second.json().message).toMatch(/Aguarde/);
   });
 
   it("calcula total no servidor e gera número diário", async () => {
-    const a = await registerAndLogin(ctx.app, { name: "Ana", email: "a4@a.com", password: "segredo123", establishmentName: "Casa A4", slug: "casa-a4" });
+    const a = await registerAndLogin(ctx.app, {
+      name: "Ana",
+      email: "a4@a.com",
+      password: "segredo123",
+      establishmentName: "Casa A4",
+      slug: "casa-a4",
+    });
     const menu = await setupMenu(ctx.app, a.cookie);
 
     // cria segundo item sem opção obrigatória
-    const cat = await ctx.app.inject({ method: "POST", url: "/api/categories", headers: { cookie: a.cookie }, payload: { name: "Bebidas" } });
-    const juice = await ctx.app.inject({ method: "POST", url: `/api/categories/${cat.json().category.id}/items`, headers: { cookie: a.cookie }, payload: { categoryId: cat.json().category.id, name: "Suco", description: "", priceCents: 900, tags: [], available: true } });
+    const cat = await ctx.app.inject({
+      method: "POST",
+      url: "/api/categories",
+      headers: { cookie: a.cookie },
+      payload: { name: "Bebidas" },
+    });
+    const juice = await ctx.app.inject({
+      method: "POST",
+      url: `/api/categories/${cat.json().category.id}/items`,
+      headers: { cookie: a.cookie },
+      payload: {
+        categoryId: cat.json().category.id,
+        name: "Suco",
+        description: "",
+        priceCents: 900,
+        tags: [],
+        available: true,
+      },
+    });
     const juiceId = juice.json().item.id as number;
 
     // tenta adulterar preço (cliente não manda preço) - total deve vir do servidor
@@ -180,7 +397,12 @@ describe("integração API", () => {
       payload: {
         customerName: "João",
         items: [
-          { menuItemId: menu.itemId, quantity: 2, selectedOptionIds: [menu.optionIds[1]], note: "sem cebola" }, // pão de leite +200
+          {
+            menuItemId: menu.itemId,
+            quantity: 2,
+            selectedOptionIds: [menu.optionIds[1]],
+            note: "sem cebola",
+          }, // pão de leite +200
           { menuItemId: juiceId, quantity: 1, selectedOptionIds: [] },
         ],
       },
@@ -192,10 +414,25 @@ describe("integração API", () => {
     expect(order.items[0].options[0].optionName).toBe("Pão de leite");
 
     // segundo pedido (outra mesa para evitar cooldown)
-    const table2 = await ctx.app.inject({ method: "POST", url: "/api/tables", headers: { cookie: a.cookie }, payload: { name: "Mesa 02" } });
-    const tables = await ctx.app.inject({ method: "GET", url: "/api/tables", headers: { cookie: a.cookie } });
-    const t2 = (tables.json().tables as Array<{ id: number; code: string }>).find((t) => t.id === table2.json().table.id)!;
-    const res2 = await ctx.app.inject({ method: "POST", url: `/api/public/c/casa-a4/m/${t2.code}/orders`, payload: { items: [{ menuItemId: juiceId, quantity: 1, selectedOptionIds: [] }] } });
+    const table2 = await ctx.app.inject({
+      method: "POST",
+      url: "/api/tables",
+      headers: { cookie: a.cookie },
+      payload: { name: "Mesa 02" },
+    });
+    const tables = await ctx.app.inject({
+      method: "GET",
+      url: "/api/tables",
+      headers: { cookie: a.cookie },
+    });
+    const t2 = (tables.json().tables as Array<{ id: number; code: string }>).find(
+      (t) => t.id === table2.json().table.id,
+    )!;
+    const res2 = await ctx.app.inject({
+      method: "POST",
+      url: `/api/public/c/casa-a4/m/${t2.code}/orders`,
+      payload: { items: [{ menuItemId: juiceId, quantity: 1, selectedOptionIds: [] }] },
+    });
     expect(res2.statusCode).toBe(201);
     expect(res2.json().order.dailyNumber).toBe(2);
   });

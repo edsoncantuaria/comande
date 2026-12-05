@@ -33,20 +33,65 @@ export function LoginPage() {
     <AuthShell
       title="Entrar"
       subtitle="Acesse o painel da sua casa para ver pedidos, cardápio e mesas."
-      footer={<p>Não tem conta? <Link to="/criar-conta" style={{ color: "var(--terra-text)", fontWeight: 600 }}>Criar conta</Link></p>}
+      footer={
+        <p>
+          Não tem conta?{" "}
+          <Link to="/criar-conta" style={{ color: "var(--terra-text)", fontWeight: 600 }}>
+            Criar conta
+          </Link>
+        </p>
+      }
     >
       <form onSubmit={onSubmit} style={{ display: "grid", gap: 16 }}>
-        {error && <div className="notice notice-error" role="alert">{error}</div>}
+        {error && (
+          <div className="notice notice-error" role="alert">
+            {error}
+          </div>
+        )}
         <div className="field">
-          <label className="field-label" htmlFor="email">E-mail</label>
-          <input className="input" id="email" name="email" type="email" autoComplete="email" required value={email} onChange={(e) => setEmail(e.target.value)} />
+          <label className="field-label" htmlFor="email">
+            E-mail
+          </label>
+          <input
+            className="input"
+            id="email"
+            name="email"
+            type="email"
+            autoComplete="email"
+            required
+            value={email}
+            onChange={(e) => setEmail(e.target.value)}
+          />
         </div>
         <div className="field">
-          <div style={{ display: "flex", justifyContent: "space-between", gap: 12, alignItems: "baseline" }}>
-            <label className="field-label" htmlFor="password">Senha</label>
-            <Link to="/esqueci-senha" style={{ fontSize: 14, color: "var(--terra-text)", fontWeight: 600 }}>Esqueci a senha</Link>
+          <div
+            style={{
+              display: "flex",
+              justifyContent: "space-between",
+              gap: 12,
+              alignItems: "baseline",
+            }}
+          >
+            <label className="field-label" htmlFor="password">
+              Senha
+            </label>
+            <Link
+              to="/esqueci-senha"
+              style={{ fontSize: 14, color: "var(--terra-text)", fontWeight: 600 }}
+            >
+              Esqueci a senha
+            </Link>
           </div>
-          <input className="input" id="password" name="password" type="password" autoComplete="current-password" required value={password} onChange={(e) => setPassword(e.target.value)} />
+          <input
+            className="input"
+            id="password"
+            name="password"
+            type="password"
+            autoComplete="current-password"
+            required
+            value={password}
+            onChange={(e) => setPassword(e.target.value)}
+          />
         </div>
         <button className="btn btn-primary btn-block" type="submit" disabled={loading}>
           {loading ? "Entrando…" : "Entrar"}

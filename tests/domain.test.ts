@@ -1,5 +1,9 @@
 import { describe, it, expect } from "vitest";
-import { calculateOrderTotal, validateGroupSelections, PricingError } from "../src/server/domain/pricing.js";
+import {
+  calculateOrderTotal,
+  validateGroupSelections,
+  PricingError,
+} from "../src/server/domain/pricing.js";
 import { assertTransition, canTransition } from "../src/server/domain/status.js";
 import { formatDailyNumber, dayKey } from "../src/server/domain/daily-number.js";
 
@@ -11,9 +15,36 @@ describe("cálculo de total com opções", () => {
         unitPriceCents: 2890,
         quantity: 2,
         selectedOptions: [
-          { groupId: 1, groupName: "Pão", kind: "unica", minChoices: 1, maxChoices: 1, optionId: 2, optionName: "Pão de leite", priceCents: 200 },
-          { groupId: 2, groupName: "Adicionais", kind: "multipla", minChoices: 0, maxChoices: 3, optionId: 10, optionName: "Queijo prato", priceCents: 400 },
-          { groupId: 2, groupName: "Adicionais", kind: "multipla", minChoices: 0, maxChoices: 3, optionId: 11, optionName: "Bacon", priceCents: 500 },
+          {
+            groupId: 1,
+            groupName: "Pão",
+            kind: "unica",
+            minChoices: 1,
+            maxChoices: 1,
+            optionId: 2,
+            optionName: "Pão de leite",
+            priceCents: 200,
+          },
+          {
+            groupId: 2,
+            groupName: "Adicionais",
+            kind: "multipla",
+            minChoices: 0,
+            maxChoices: 3,
+            optionId: 10,
+            optionName: "Queijo prato",
+            priceCents: 400,
+          },
+          {
+            groupId: 2,
+            groupName: "Adicionais",
+            kind: "multipla",
+            minChoices: 0,
+            maxChoices: 3,
+            optionId: 11,
+            optionName: "Bacon",
+            priceCents: 500,
+          },
         ],
       },
       {
@@ -21,7 +52,16 @@ describe("cálculo de total com opções", () => {
         unitPriceCents: 900,
         quantity: 1,
         selectedOptions: [
-          { groupId: 3, groupName: "Tamanho", kind: "unica", minChoices: 1, maxChoices: 1, optionId: 20, optionName: "500 ml", priceCents: 400 },
+          {
+            groupId: 3,
+            groupName: "Tamanho",
+            kind: "unica",
+            minChoices: 1,
+            maxChoices: 1,
+            optionId: 20,
+            optionName: "500 ml",
+            priceCents: 400,
+          },
         ],
       },
     ]);
@@ -38,19 +78,43 @@ describe("cálculo de total com opções", () => {
   });
 
   it("recusa quantidade inválida", () => {
-    expect(() => calculateOrderTotal([{ name: "X", unitPriceCents: 100, quantity: 0, selectedOptions: [] }])).toThrow(PricingError);
+    expect(() =>
+      calculateOrderTotal([{ name: "X", unitPriceCents: 100, quantity: 0, selectedOptions: [] }]),
+    ).toThrow(PricingError);
   });
 
   it("valida grupos obrigatórios e opções inválidas", () => {
     const groups = [
-      { id: 1, name: "Tamanho", kind: "unica" as const, minChoices: 1, maxChoices: 1, optionIds: [10, 11] },
-      { id: 2, name: "Adicionais", kind: "multipla" as const, minChoices: 0, maxChoices: 2, optionIds: [20, 21, 22] },
+      {
+        id: 1,
+        name: "Tamanho",
+        kind: "unica" as const,
+        minChoices: 1,
+        maxChoices: 1,
+        optionIds: [10, 11],
+      },
+      {
+        id: 2,
+        name: "Adicionais",
+        kind: "multipla" as const,
+        minChoices: 0,
+        maxChoices: 2,
+        optionIds: [20, 21, 22],
+      },
     ];
     expect(() => validateGroupSelections(groups, new Map([[1, [10]]]))).not.toThrow();
     expect(() => validateGroupSelections(groups, new Map())).toThrow(/Tamanho/);
     expect(() => validateGroupSelections(groups, new Map([[1, [10, 11]]]))).toThrow(/máximo/);
     expect(() => validateGroupSelections(groups, new Map([[1, [999]]]))).toThrow(/inválida/);
-    expect(() => validateGroupSelections(groups, new Map([[1, [10]], [99, [1]]]))).toThrow(/inválido/);
+    expect(() =>
+      validateGroupSelections(
+        groups,
+        new Map([
+          [1, [10]],
+          [99, [1]],
+        ]),
+      ),
+    ).toThrow(/inválido/);
   });
 });
 

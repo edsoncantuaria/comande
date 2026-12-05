@@ -27,7 +27,13 @@ export function ForgotPasswordPage() {
     <AuthShell
       title="Esqueci a senha"
       subtitle="Informe seu e-mail. Se ele estiver cadastrado, enviaremos um link para criar uma nova senha."
-      footer={<p><Link to="/entrar" style={{ color: "var(--terra-text)", fontWeight: 600 }}>Voltar para entrar</Link></p>}
+      footer={
+        <p>
+          <Link to="/entrar" style={{ color: "var(--terra-text)", fontWeight: 600 }}>
+            Voltar para entrar
+          </Link>
+        </p>
+      }
     >
       {done ? (
         <div className="notice notice-success" role="status">
@@ -35,10 +41,24 @@ export function ForgotPasswordPage() {
         </div>
       ) : (
         <form onSubmit={onSubmit} style={{ display: "grid", gap: 16 }}>
-          {error && <div className="notice notice-error" role="alert">{error}</div>}
+          {error && (
+            <div className="notice notice-error" role="alert">
+              {error}
+            </div>
+          )}
           <div className="field">
-            <label className="field-label" htmlFor="email">E-mail</label>
-            <input className="input" id="email" type="email" required value={email} onChange={(e) => setEmail(e.target.value)} autoComplete="email" />
+            <label className="field-label" htmlFor="email">
+              E-mail
+            </label>
+            <input
+              className="input"
+              id="email"
+              type="email"
+              required
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
+              autoComplete="email"
+            />
           </div>
           <button className="btn btn-primary btn-block" type="submit" disabled={loading}>
             {loading ? "Enviando…" : "Enviar link"}

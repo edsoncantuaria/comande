@@ -23,7 +23,9 @@ export function Modal({ open, title, children, actions, onClose, tone = "default
     const t = window.setTimeout(() => {
       const panel = panelRef.current;
       if (!panel) return;
-      const focusables = panel.querySelectorAll<HTMLElement>('button, [href], input, select, textarea, [tabindex]:not([tabindex="-1"])');
+      const focusables = panel.querySelectorAll<HTMLElement>(
+        'button, [href], input, select, textarea, [tabindex]:not([tabindex="-1"])',
+      );
       (focusables[0] ?? panel).focus();
     }, 0);
 
@@ -36,12 +38,24 @@ export function Modal({ open, title, children, actions, onClose, tone = "default
       if (e.key === "Tab") {
         const panel = panelRef.current;
         if (!panel) return;
-        const focusables = Array.from(panel.querySelectorAll<HTMLElement>('button, [href], input, select, textarea, [tabindex]:not([tabindex="-1"])')).filter((el) => !el.hasAttribute("disabled"));
-        if (focusables.length === 0) { e.preventDefault(); return; }
+        const focusables = Array.from(
+          panel.querySelectorAll<HTMLElement>(
+            'button, [href], input, select, textarea, [tabindex]:not([tabindex="-1"])',
+          ),
+        ).filter((el) => !el.hasAttribute("disabled"));
+        if (focusables.length === 0) {
+          e.preventDefault();
+          return;
+        }
         const first = focusables[0]!;
         const last = focusables[focusables.length - 1]!;
-        if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
-        else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
+        if (e.shiftKey && document.activeElement === first) {
+          e.preventDefault();
+          last.focus();
+        } else if (!e.shiftKey && document.activeElement === last) {
+          e.preventDefault();
+          first.focus();
+        }
       }
     }
     document.addEventListener("keydown", onKeyDown);
@@ -55,7 +69,12 @@ export function Modal({ open, title, children, actions, onClose, tone = "default
   if (!open) return null;
 
   return (
-    <div className="modal-backdrop" onMouseDown={(e) => { if (e.target === e.currentTarget) onClose(); }}>
+    <div
+      className="modal-backdrop"
+      onMouseDown={(e) => {
+        if (e.target === e.currentTarget) onClose();
+      }}
+    >
       <div
         ref={panelRef}
         className="modal-panel"
@@ -65,8 +84,16 @@ export function Modal({ open, title, children, actions, onClose, tone = "default
         aria-describedby={bodyId}
         tabIndex={-1}
       >
-        <h2 id={titleId} className="modal-title" style={tone === "danger" ? { color: "#8E2D23" } : undefined}>{title}</h2>
-        <div id={bodyId} className="modal-body">{children}</div>
+        <h2
+          id={titleId}
+          className="modal-title"
+          style={tone === "danger" ? { color: "#8E2D23" } : undefined}
+        >
+          {title}
+        </h2>
+        <div id={bodyId} className="modal-body">
+          {children}
+        </div>
         <div className="modal-actions">{actions}</div>
       </div>
     </div>

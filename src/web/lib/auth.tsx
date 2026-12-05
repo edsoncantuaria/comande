@@ -38,7 +38,9 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
 
   const refresh = useCallback(async () => {
     try {
-      const data = await api<{ user: User | null; establishment: Establishment | null }>("/api/auth/me");
+      const data = await api<{ user: User | null; establishment: Establishment | null }>(
+        "/api/auth/me",
+      );
       setUser(data.user);
       setEstablishment(data.establishment);
     } catch {
@@ -49,15 +51,25 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     }
   }, []);
 
-  useEffect(() => { void refresh(); }, [refresh]);
+  useEffect(() => {
+    void refresh();
+  }, [refresh]);
 
   const logout = useCallback(async () => {
-    try { await api("/api/auth/logout", { method: "POST", body: "{}" }); } catch { /* ignore */ }
+    try {
+      await api("/api/auth/logout", { method: "POST", body: "{}" });
+    } catch {
+      /* ignore */
+    }
     setUser(null);
     setEstablishment(null);
   }, []);
 
-  return <AuthContext.Provider value={{ user, establishment, loading, refresh, logout }}>{children}</AuthContext.Provider>;
+  return (
+    <AuthContext.Provider value={{ user, establishment, loading, refresh, logout }}>
+      {children}
+    </AuthContext.Provider>
+  );
 }
 
 export function useAuth(): AuthState {

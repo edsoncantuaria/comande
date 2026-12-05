@@ -12,7 +12,12 @@ export function requireEstablishment(db: Db, req: FastifyRequest) {
   return { session, est, establishmentId: Number(est.id) };
 }
 
-export function mustOwn(db: Db, table: string, id: number, establishmentId: number): Record<string, unknown> {
+export function mustOwn(
+  db: Db,
+  table: string,
+  id: number,
+  establishmentId: number,
+): Record<string, unknown> {
   const row = db
     .prepare(`SELECT * FROM ${table} WHERE id = ? AND establishment_id = ?`)
     .get(id, establishmentId) as Record<string, unknown> | undefined;

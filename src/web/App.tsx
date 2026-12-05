@@ -24,7 +24,9 @@ export function App() {
   return (
     <AuthProvider>
       <ToastProvider>
-        <a className="skip-link" href="#conteudo">Pular para o conteúdo</a>
+        <a className="skip-link" href="#conteudo">
+          Pular para o conteúdo
+        </a>
         <Routes>
           <Route path="/" element={<LandingPage />} />
           <Route path="/entrar" element={<LoginPage />} />
@@ -32,16 +34,44 @@ export function App() {
           <Route path="/esqueci-senha" element={<ForgotPasswordPage />} />
           <Route path="/redefinir-senha" element={<ResetPasswordPage />} />
 
-          <Route path="/painel/comecar" element={<ProtectedRoute><OnboardingPage /></ProtectedRoute>} />
-          <Route path="/painel" element={<ProtectedRoute><PanelLayout /></ProtectedRoute>}>
+          <Route
+            path="/painel/comecar"
+            element={
+              <ProtectedRoute>
+                <OnboardingPage />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/painel"
+            element={
+              <ProtectedRoute>
+                <PanelLayout />
+              </ProtectedRoute>
+            }
+          >
             <Route index element={<OrdersPage />} />
             <Route path="cardapio" element={<MenuEditorPage />} />
             <Route path="mesas" element={<TablesPage />} />
             <Route path="relatorios" element={<ReportsPage />} />
             <Route path="configuracoes" element={<SettingsPage />} />
           </Route>
-          <Route path="/painel/mesas/imprimir" element={<ProtectedRoute><PrintTablesPage /></ProtectedRoute>} />
-          <Route path="/cozinha" element={<ProtectedRoute><KdsPage /></ProtectedRoute>} />
+          <Route
+            path="/painel/mesas/imprimir"
+            element={
+              <ProtectedRoute>
+                <PrintTablesPage />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/cozinha"
+            element={
+              <ProtectedRoute>
+                <KdsPage />
+              </ProtectedRoute>
+            }
+          />
 
           <Route path="/c/:slug" element={<PublicMenuPage />} />
           <Route path="/c/:slug/m/:code" element={<PublicMenuPage />} />

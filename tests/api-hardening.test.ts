@@ -37,11 +37,20 @@ async function makeApp(opts: Record<string, string> = {}) {
   return { app, config, dir };
 }
 
-async function register(app: FastifyInstance, data: { name: string; email: string; password: string; establishmentName: string; slug: string }) {
+async function register(
+  app: FastifyInstance,
+  data: { name: string; email: string; password: string; establishmentName: string; slug: string },
+) {
   const reg = await app.inject({
     method: "POST",
     url: "/api/auth/register",
-    payload: { name: data.name, email: data.email, password: data.password, establishmentName: data.establishmentName, city: "São Paulo" },
+    payload: {
+      name: data.name,
+      email: data.email,
+      password: data.password,
+      establishmentName: data.establishmentName,
+      city: "São Paulo",
+    },
   });
   expect(reg.statusCode).toBe(201);
   const cookie = cookieHeader(reg.headers["set-cookie"]);
@@ -49,27 +58,65 @@ async function register(app: FastifyInstance, data: { name: string; email: strin
     method: "PATCH",
     url: "/api/establishment",
     headers: { cookie },
-    payload: { name: data.establishmentName, slug: data.slug, city: "São Paulo", whatsapp: null, isOpen: true, serviceFeePercent: 0, kdsAttentionMin: 10, kdsLateMin: 20 },
+    payload: {
+      name: data.establishmentName,
+      slug: data.slug,
+      city: "São Paulo",
+      whatsapp: null,
+      isOpen: true,
+      serviceFeePercent: 0,
+      kdsAttentionMin: 10,
+      kdsLateMin: 20,
+    },
   });
   const me = await app.inject({ method: "GET", url: "/api/auth/me", headers: { cookie } });
-  return { cookie, user: me.json().user as { id: number; email: string; name: string }, establishment: me.json().establishment as { id: number; slug: string } };
+  return {
+    cookie,
+    user: me.json().user as { id: number; email: string; name: string },
+    establishment: me.json().establishment as { id: number; slug: string },
+  };
 }
 
 describe("auth e recuperação de senha", () => {
   let ctx: Awaited<ReturnType<typeof makeApp>>;
-  beforeEach(async () => { ctx = await makeApp(); });
-  afterEach(async () => { await ctx.app.close(); fs.rmSync(ctx.dir, { recursive: true, force: true }); });
+  beforeEach(async () => {
+    ctx = await makeApp();
+  });
+  afterEach(async () => {
+    await ctx.app.close();
+    fs.rmSync(ctx.dir, { recursive: true, force: true });
+  });
 
   it("rejeita login com senha errada", async () => {
-    await register(ctx.app, { name: "Ana", email: "ana@login.com", password: "segredo123", establishmentName: "Casa", slug: "casa-login" });
-    const res = await ctx.app.inject({ method: "POST", url: "/api/auth/login", payload: { email: "ana@login.com", password: "errada123" } });
+    await register(ctx.app, {
+      name: "Ana",
+      email: "ana@login.com",
+      password: "segredo123",
+      establishmentName: "Casa",
+      slug: "casa-login",
+    });
+    const res = await ctx.app.inject({
+      method: "POST",
+      url: "/api/auth/login",
+      payload: { email: "ana@login.com", password: "errada123" },
+    });
     expect(res.statusCode).toBe(401);
     expect(res.json().message).toMatch(/E-mail ou senha incorretos/);
   });
 
   it("recuperação de senha completa: pede, lê e-mail do log, redefine, rejeita token expirado/reutilizado e bloqueia senha antiga", async () => {
-    await register(ctx.app, { name: "Ana", email: "ana@reset.com", password: "segredo123", establishmentName: "Casa", slug: "casa-reset" });
-    const forgot = await ctx.app.inject({ method: "POST", url: "/api/auth/forgot-password", payload: { email: "ana@reset.com" } });
+    await register(ctx.app, {
+      name: "Ana",
+      email: "ana@reset.com",
+      password: "segredo123",
+      establishmentName: "Casa",
+      slug: "casa-reset",
+    });
+    const forgot = await ctx.app.inject({
+      method: "POST",
+      url: "/api/auth/forgot-password",
+      payload: { email: "ana@reset.com" },
+    });
     expect(forgot.statusCode).toBe(200);
     const sent = ctx.app.deps.mailer.sent();
     expect(sent).toHaveLength(1);
@@ -77,93 +124,194 @@ describe("auth e recuperação de senha", () => {
     expect(sent[0]!.subject).toMatch(/Redefinição de senha/);
     const token = decodeURIComponent(sent[0]!.text.match(/token=([A-Za-z0-9_-]+)/)![1]!);
 
-    const reset = await ctx.app.inject({ method: "POST", url: "/api/auth/reset-password", payload: { token, password: "nova-senha-123" } });
+    const reset = await ctx.app.inject({
+      method: "POST",
+      url: "/api/auth/reset-password",
+      payload: { token, password: "nova-senha-123" },
+    });
     expect(reset.statusCode).toBe(200);
 
-    const oldPwd = await ctx.app.inject({ method: "POST", url: "/api/auth/login", payload: { email: "ana@reset.com", password: "segredo123" } });
+    const oldPwd = await ctx.app.inject({
+      method: "POST",
+      url: "/api/auth/login",
+      payload: { email: "ana@reset.com", password: "segredo123" },
+    });
     expect(oldPwd.statusCode).toBe(401);
-    const newPwd = await ctx.app.inject({ method: "POST", url: "/api/auth/login", payload: { email: "ana@reset.com", password: "nova-senha-123" } });
+    const newPwd = await ctx.app.inject({
+      method: "POST",
+      url: "/api/auth/login",
+      payload: { email: "ana@reset.com", password: "nova-senha-123" },
+    });
     expect(newPwd.statusCode).toBe(200);
 
-    const reused = await ctx.app.inject({ method: "POST", url: "/api/auth/reset-password", payload: { token, password: "outra-senha-999" } });
+    const reused = await ctx.app.inject({
+      method: "POST",
+      url: "/api/auth/reset-password",
+      payload: { token, password: "outra-senha-999" },
+    });
     expect(reused.statusCode).toBe(400);
     expect(reused.json().message).toMatch(/inválido|expirou/);
   });
 
   it("recusa token de redefinição expirado", async () => {
     const { app, dir } = ctx;
-    await register(app, { name: "Ana", email: "exp@reset.com", password: "segredo123", establishmentName: "Casa", slug: "casa-exp" });
-    await app.inject({ method: "POST", url: "/api/auth/forgot-password", payload: { email: "exp@reset.com" } });
-    const token = decodeURIComponent(app.deps.mailer.sent()[0]!.text.match(/token=([A-Za-z0-9_-]+)/)![1]!);
+    await register(app, {
+      name: "Ana",
+      email: "exp@reset.com",
+      password: "segredo123",
+      establishmentName: "Casa",
+      slug: "casa-exp",
+    });
+    await app.inject({
+      method: "POST",
+      url: "/api/auth/forgot-password",
+      payload: { email: "exp@reset.com" },
+    });
+    const token = decodeURIComponent(
+      app.deps.mailer.sent()[0]!.text.match(/token=([A-Za-z0-9_-]+)/)![1]!,
+    );
     // expira manualmente
-    app.deps.db.prepare("UPDATE password_resets SET expires_at = ?").run(new Date(Date.now() - 60_000).toISOString());
-    const res = await app.inject({ method: "POST", url: "/api/auth/reset-password", payload: { token, password: "nova-senha-123" } });
+    app.deps.db
+      .prepare("UPDATE password_resets SET expires_at = ?")
+      .run(new Date(Date.now() - 60_000).toISOString());
+    const res = await app.inject({
+      method: "POST",
+      url: "/api/auth/reset-password",
+      payload: { token, password: "nova-senha-123" },
+    });
     expect(res.statusCode).toBe(400);
     expect(res.json().message).toMatch(/inválido|expirou/);
     void dir;
   });
 
   it("não revela se o e-mail existe no esqueci-senha", async () => {
-    const res = await ctx.app.inject({ method: "POST", url: "/api/auth/forgot-password", payload: { email: "naoexiste@x.com" } });
+    const res = await ctx.app.inject({
+      method: "POST",
+      url: "/api/auth/forgot-password",
+      payload: { email: "naoexiste@x.com" },
+    });
     expect(res.statusCode).toBe(200);
     expect(res.json().message).toMatch(/Se o e-mail estiver cadastrado/);
     expect(ctx.app.deps.mailer.sent()).toHaveLength(0);
   });
 
   it("altera senha com senha atual correta e invalida sessões antigas exceto a atual", async () => {
-    const { cookie } = await register(ctx.app, { name: "Ana", email: "ch@pw.com", password: "segredo123", establishmentName: "Casa", slug: "casa-ch" });
+    const { cookie } = await register(ctx.app, {
+      name: "Ana",
+      email: "ch@pw.com",
+      password: "segredo123",
+      establishmentName: "Casa",
+      slug: "casa-ch",
+    });
     // segundo login (outra sessão)
-    const login2 = await ctx.app.inject({ method: "POST", url: "/api/auth/login", payload: { email: "ch@pw.com", password: "segredo123" } });
+    const login2 = await ctx.app.inject({
+      method: "POST",
+      url: "/api/auth/login",
+      payload: { email: "ch@pw.com", password: "segredo123" },
+    });
     const cookie2 = cookieHeader(login2.headers["set-cookie"]);
 
-    const wrong = await ctx.app.inject({ method: "POST", url: "/api/auth/change-password", headers: { cookie }, payload: { currentPassword: "errada", newPassword: "nova-senha-123" } });
+    const wrong = await ctx.app.inject({
+      method: "POST",
+      url: "/api/auth/change-password",
+      headers: { cookie },
+      payload: { currentPassword: "errada", newPassword: "nova-senha-123" },
+    });
     expect(wrong.statusCode).toBe(400);
 
-    const ok = await ctx.app.inject({ method: "POST", url: "/api/auth/change-password", headers: { cookie }, payload: { currentPassword: "segredo123", newPassword: "nova-senha-123" } });
+    const ok = await ctx.app.inject({
+      method: "POST",
+      url: "/api/auth/change-password",
+      headers: { cookie },
+      payload: { currentPassword: "segredo123", newPassword: "nova-senha-123" },
+    });
     expect(ok.statusCode).toBe(200);
 
     // sessão atual continua válida
     const me = await ctx.app.inject({ method: "GET", url: "/api/auth/me", headers: { cookie } });
     expect(me.json().user?.email).toBe("ch@pw.com");
     // outra sessão foi invalidada
-    const me2 = await ctx.app.inject({ method: "GET", url: "/api/auth/me", headers: { cookie: cookie2 } });
+    const me2 = await ctx.app.inject({
+      method: "GET",
+      url: "/api/auth/me",
+      headers: { cookie: cookie2 },
+    });
     expect(me2.json().user).toBeNull();
 
     // senha antiga não funciona
-    const old = await ctx.app.inject({ method: "POST", url: "/api/auth/login", payload: { email: "ch@pw.com", password: "segredo123" } });
+    const old = await ctx.app.inject({
+      method: "POST",
+      url: "/api/auth/login",
+      payload: { email: "ch@pw.com", password: "segredo123" },
+    });
     expect(old.statusCode).toBe(401);
   });
 
   it("apaga a conta e remove dados do usuário", async () => {
-    const { cookie } = await register(ctx.app, { name: "Ana", email: "del@ac.com", password: "segredo123", establishmentName: "Casa Del", slug: "casa-del" });
-    const bad = await ctx.app.inject({ method: "POST", url: "/api/auth/delete-account", headers: { cookie }, payload: { password: "errada" } });
+    const { cookie } = await register(ctx.app, {
+      name: "Ana",
+      email: "del@ac.com",
+      password: "segredo123",
+      establishmentName: "Casa Del",
+      slug: "casa-del",
+    });
+    const bad = await ctx.app.inject({
+      method: "POST",
+      url: "/api/auth/delete-account",
+      headers: { cookie },
+      payload: { password: "errada" },
+    });
     expect(bad.statusCode).toBe(400);
 
-    const ok = await ctx.app.inject({ method: "POST", url: "/api/auth/delete-account", headers: { cookie }, payload: { password: "segredo123" } });
+    const ok = await ctx.app.inject({
+      method: "POST",
+      url: "/api/auth/delete-account",
+      headers: { cookie },
+      payload: { password: "segredo123" },
+    });
     expect(ok.statusCode).toBe(200);
 
     const me = await ctx.app.inject({ method: "GET", url: "/api/auth/me", headers: { cookie } });
     expect(me.json().user).toBeNull();
 
-    const login = await ctx.app.inject({ method: "POST", url: "/api/auth/login", payload: { email: "del@ac.com", password: "segredo123" } });
+    const login = await ctx.app.inject({
+      method: "POST",
+      url: "/api/auth/login",
+      payload: { email: "del@ac.com", password: "segredo123" },
+    });
     expect(login.statusCode).toBe(401);
-    const userRow = ctx.app.deps.db.prepare("SELECT id FROM users WHERE email = ?").get("del@ac.com");
+    const userRow = ctx.app.deps.db
+      .prepare("SELECT id FROM users WHERE email = ?")
+      .get("del@ac.com");
     expect(userRow).toBeUndefined();
   });
 });
 
 describe("rate limit de auth via COMANDE_RATE_LIMIT", () => {
   let ctx: Awaited<ReturnType<typeof makeApp>>;
-  beforeEach(async () => { ctx = await makeApp({ COMANDE_RATE_LIMIT: "5" }); });
-  afterEach(async () => { await ctx.app.close(); fs.rmSync(ctx.dir, { recursive: true, force: true }); });
+  beforeEach(async () => {
+    ctx = await makeApp({ COMANDE_RATE_LIMIT: "5" });
+  });
+  afterEach(async () => {
+    await ctx.app.close();
+    fs.rmSync(ctx.dir, { recursive: true, force: true });
+  });
 
   it("bloqueia tentativas excessivas de login/registro quando o limite é atingido", async () => {
     // 5 primeiras tentativas passam pelo rate-limit (podem falhar auth, mas não 429)
     for (let i = 0; i < 5; i++) {
-      const res = await ctx.app.inject({ method: "POST", url: "/api/auth/login", payload: { email: "x@x.com", password: "errada123" } });
+      const res = await ctx.app.inject({
+        method: "POST",
+        url: "/api/auth/login",
+        payload: { email: "x@x.com", password: "errada123" },
+      });
       expect(res.statusCode).not.toBe(429);
     }
-    const blocked = await ctx.app.inject({ method: "POST", url: "/api/auth/login", payload: { email: "x@x.com", password: "errada123" } });
+    const blocked = await ctx.app.inject({
+      method: "POST",
+      url: "/api/auth/login",
+      payload: { email: "x@x.com", password: "errada123" },
+    });
     expect(blocked.statusCode).toBe(429);
     expect(blocked.json().error).toBe("rate_limited");
   });

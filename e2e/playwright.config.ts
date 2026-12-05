@@ -40,7 +40,5 @@ export default defineConfig({
       COMANDE_SEED: "1",
     },
   },
-  projects: [
-    { name: "chrome", use: { ...devices["Desktop Chrome"], channel: "chrome" } },
-  ],
+  projects: [{ name: "chrome", use: { ...devices["Desktop Chrome"], channel: "chrome" } }],
 });

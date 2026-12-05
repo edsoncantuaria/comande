@@ -18,16 +18,20 @@ async function saveShot(page: Page, name: string) {
 async function expectNoHorizontalOverflow(page: Page) {
   const overflow = await page.evaluate(() => {
     const el = document.documentElement;
-    return { scrollWidth: el.scrollWidth, clientWidth: el.clientWidth, diff: el.scrollWidth - el.clientWidth };
+    return {
+      scrollWidth: el.scrollWidth,
+      clientWidth: el.clientWidth,
+      diff: el.scrollWidth - el.clientWidth,
+    };
   });
   expect(overflow.diff, `overflow horizontal: ${JSON.stringify(overflow)}`).toBeLessThanOrEqual(2);
 }
 
 async function runAxe(page: Page, contextName: string) {
-  const results = await new AxeBuilder({ page })
-
-    .analyze();
-  const serious = results.violations.filter((v) => v.impact === "serious" || v.impact === "critical");
+  const results = await new AxeBuilder({ page }).analyze();
+  const serious = results.violations.filter(
+    (v) => v.impact === "serious" || v.impact === "critical",
+  );
   expect(serious, `Axe ${contextName}: ${serious.map((v) => v.id).join(", ")}`).toEqual([]);
 }
 
@@ -39,11 +43,17 @@ async function loginAsDemo(page: Page) {
   await page.waitForURL(/\/painel/);
 }
 
-test("fluxo completo: cliente pede pelo QR, cozinha recebe ao vivo e status chega ao cliente", async ({ browser, baseURL }) => {
+test("fluxo completo: cliente pede pelo QR, cozinha recebe ao vivo e status chega ao cliente", async ({
+  browser,
+  baseURL,
+}) => {
   test.setTimeout(120_000);
   await ensureShotsDir();
 
-  const ownerContext = await browser.newContext({ viewport: { width: 1440, height: 900 }, locale: "pt-BR" });
+  const ownerContext = await browser.newContext({
+    viewport: { width: 1440, height: 900 },
+    locale: "pt-BR",
+  });
   const ownerPage = await ownerContext.newPage();
   await loginAsDemo(ownerPage);
   await expect(ownerPage.getByRole("heading", { name: "Pedidos" })).toBeVisible();
@@ -51,7 +61,9 @@ test("fluxo completo: cliente pede pelo QR, cozinha recebe ao vivo e status cheg
 
   const tablesRes = await ownerPage.request.get(`${baseURL}/api/tables`);
   expect(tablesRes.ok()).toBeTruthy();
-  const tablesJson = await tablesRes.json() as { tables: Array<{ name: string; code: string; url: string }> };
+  const tablesJson = (await tablesRes.json()) as {
+    tables: Array<{ name: string; code: string; url: string }>;
+  };
   const mesa1 = tablesJson.tables.find((t) => t.name === "Mesa 01") ?? tablesJson.tables[0];
   expect(mesa1).toBeTruthy();
 
@@ -63,7 +75,10 @@ test("fluxo completo: cliente pede pelo QR, cozinha recebe ao vivo e status cheg
   await saveShot(kdsPage, "kds-1920.png");
   await expectNoHorizontalOverflow(kdsPage);
 
-  const clientContext = await browser.newContext({ viewport: { width: 360, height: 800 }, locale: "pt-BR" });
+  const clientContext = await browser.newContext({
+    viewport: { width: 360, height: 800 },
+    locale: "pt-BR",
+  });
   const clientPage = await clientContext.newPage();
   await clientPage.goto(`/c/cantina-do-largo/m/${mesa1!.code}`);
   await expect(clientPage.getByRole("heading", { name: "Cantina do Largo" })).toBeVisible();
@@ -75,9 +90,13 @@ test("fluxo completo: cliente pede pelo QR, cozinha recebe ao vivo e status cheg
   await clientPage.getByRole("button", { name: /Adicionar/ }).click();
 
   // ao adicionar, o carrinho abre automaticamente
-  await expect(clientPage.getByRole("dialog", { name: "Seu pedido" })).toBeVisible({ timeout: 15_000 });
+  await expect(clientPage.getByRole("dialog", { name: "Seu pedido" })).toBeVisible({
+    timeout: 15_000,
+  });
   await clientPage.getByRole("button", { name: "Continuar" }).click();
-  await expect(clientPage.getByRole("dialog", { name: "Finalizar pedido" })).toBeVisible({ timeout: 15_000 });
+  await expect(clientPage.getByRole("dialog", { name: "Finalizar pedido" })).toBeVisible({
+    timeout: 15_000,
+  });
   const customer = `Cliente ${Date.now().toString(36)}`;
   await clientPage.getByLabel("Seu nome (opcional)").fill(customer);
   await clientPage.getByLabel("Observação do pedido (opcional)").fill("sem cebola");
@@ -112,9 +131,18 @@ test("fluxo completo: cliente pede pelo QR, cozinha recebe ao vivo e status cheg
   await clientContext.close();
 });
 
-test("landing e páginas principais em 1440/768/360 sem overflow horizontal", async ({ browser }) => {
-  for (const viewport of [{ width: 1440, height: 900, name: "1440" }, { width: 768, height: 1024, name: "768" }, { width: 360, height: 800, name: "360" }]) {
-    const context = await browser.newContext({ viewport: { width: viewport.width, height: viewport.height }, locale: "pt-BR" });
+test("landing e páginas principais em 1440/768/360 sem overflow horizontal", async ({
+  browser,
+}) => {
+  for (const viewport of [
+    { width: 1440, height: 900, name: "1440" },
+    { width: 768, height: 1024, name: "768" },
+    { width: 360, height: 800, name: "360" },
+  ]) {
+    const context = await browser.newContext({
+      viewport: { width: viewport.width, height: viewport.height },
+      locale: "pt-BR",
+    });
     const page = await context.newPage();
     await page.goto("/");
     await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
@@ -128,7 +156,10 @@ test("landing e páginas principais em 1440/768/360 sem overflow horizontal", as
 test("fluxo de autenticação e onboarding básico", async ({ browser }) => {
   const unique = Date.now();
   const email = `dono-${unique}@teste.local`;
-  const context = await browser.newContext({ viewport: { width: 1440, height: 900 }, locale: "pt-BR" });
+  const context = await browser.newContext({
+    viewport: { width: 1440, height: 900 },
+    locale: "pt-BR",
+  });
   const page = await context.newPage();
 
   await page.goto("/criar-conta");

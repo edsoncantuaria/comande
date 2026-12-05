@@ -10,7 +10,10 @@ const viewports = [
 test.describe("acessibilidade e layout das telas públicas", () => {
   for (const vp of viewports) {
     test(`landing/login/registro/esqueci/redefinir/erros em ${vp.name}`, async ({ browser }) => {
-      const context = await browser.newContext({ viewport: { width: vp.width, height: vp.height }, locale: "pt-BR" });
+      const context = await browser.newContext({
+        viewport: { width: vp.width, height: vp.height },
+        locale: "pt-BR",
+      });
       const page = await context.newPage();
 
       const routes = [
@@ -39,12 +42,20 @@ test.describe("acessibilidade e layout das telas públicas", () => {
 
 test.describe("acessibilidade e layout do fluxo do cliente", () => {
   for (const vp of viewports) {
-    test(`cardápio, bottom sheet, carrinho e acompanhamento em ${vp.name}`, async ({ browser, baseURL }) => {
-      const context = await browser.newContext({ viewport: { width: vp.width, height: vp.height }, locale: "pt-BR" });
+    test(`cardápio, bottom sheet, carrinho e acompanhamento em ${vp.name}`, async ({
+      browser,
+      baseURL,
+    }) => {
+      const context = await browser.newContext({
+        viewport: { width: vp.width, height: vp.height },
+        locale: "pt-BR",
+      });
       const page = await context.newPage();
 
       // pega mesa demo via API
-      const demoLogin = await context.request.post(`${baseURL}/api/auth/login`, { data: { email: "demo@comande.local", password: "comande123" } });
+      const demoLogin = await context.request.post(`${baseURL}/api/auth/login`, {
+        data: { email: "demo@comande.local", password: "comande123" },
+      });
       expect(demoLogin.ok()).toBeTruthy();
       const tablesRes = await context.request.get(`${baseURL}/api/tables`);
       const tables = (await tablesRes.json()).tables as Array<{ code: string; name: string }>;
@@ -84,8 +95,13 @@ test.describe("acessibilidade e layout do fluxo do cliente", () => {
 
 test.describe("acessibilidade e layout do painel autenticado", () => {
   for (const vp of viewports) {
-    test(`painel, cardápio, mesas, imprimir, relatórios, configurações em ${vp.name}`, async ({ browser }) => {
-      const context = await browser.newContext({ viewport: { width: vp.width, height: vp.height }, locale: "pt-BR" });
+    test(`painel, cardápio, mesas, imprimir, relatórios, configurações em ${vp.name}`, async ({
+      browser,
+    }) => {
+      const context = await browser.newContext({
+        viewport: { width: vp.width, height: vp.height },
+        locale: "pt-BR",
+      });
       const page = await context.newPage();
       await loginAsDemo(page);
 
@@ -120,7 +136,10 @@ test("onboarding acessível sem overflow em 1440/768/360", async ({ browser }) =
   for (const vp of viewports) {
     const unique = Date.now() + Math.random();
     const email = `onb-${unique}@teste.local`;
-    const context = await browser.newContext({ viewport: { width: vp.width, height: vp.height }, locale: "pt-BR" });
+    const context = await browser.newContext({
+      viewport: { width: vp.width, height: vp.height },
+      locale: "pt-BR",
+    });
     const page = await context.newPage();
     await page.goto("/criar-conta");
     await page.getByLabel("Seu nome").fill("Dono");

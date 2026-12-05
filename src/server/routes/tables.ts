@@ -12,14 +12,20 @@ export function registerTableRoutes(app: FastifyInstance): void {
   const db = app.deps.db;
 
   function ownTable(establishmentId: number, id: number) {
-    const row = db.prepare("SELECT * FROM tables WHERE id = ? AND establishment_id = ?").get(id, establishmentId) as Record<string, unknown> | undefined;
+    const row = db
+      .prepare("SELECT * FROM tables WHERE id = ? AND establishment_id = ?")
+      .get(id, establishmentId) as Record<string, unknown> | undefined;
     if (!row) throw notFound("Mesa não encontrada.");
     return row;
   }
 
   app.get("/api/tables", async (req) => {
     const { establishmentId, est } = requireEstablishment(db, req);
-    const rows = db.prepare("SELECT id, name, code, active, created_at FROM tables WHERE establishment_id = ? ORDER BY id ASC").all(establishmentId) as Array<Record<string, unknown>>;
+    const rows = db
+      .prepare(
+        "SELECT id, name, code, active, created_at FROM tables WHERE establishment_id = ? ORDER BY id ASC",
+      )
+      .all(establishmentId) as Array<Record<string, unknown>>;
     const slug = String(est.slug);
     return {
       tables: rows.map((r) => ({
@@ -36,21 +42,32 @@ export function registerTableRoutes(app: FastifyInstance): void {
   app.post("/api/tables", async (req, reply) => {
     const { establishmentId } = requireEstablishment(db, req);
     const body = tableSchema.parse(req.body);
-    const exists = db.prepare("SELECT id FROM tables WHERE establishment_id = ? AND name = ?").get(establishmentId, body.name) as { id: number } | undefined;
+    const exists = db
+      .prepare("SELECT id FROM tables WHERE establishment_id = ? AND name = ?")
+      .get(establishmentId, body.name) as { id: number } | undefined;
     if (exists) throw badRequest("Já existe uma mesa com esse nome.");
     const code = makeTableCode();
-    const info = db.prepare("INSERT INTO tables (establishment_id, name, code, active, created_at) VALUES (?, ?, ?, 1, ?)")
+    const info = db
+      .prepare(
+        "INSERT INTO tables (establishment_id, name, code, active, created_at) VALUES (?, ?, ?, 1, ?)",
+      )
       .run(establishmentId, body.name, code, nowIso());
-    return reply.status(201).send({ table: { id: Number(info.lastInsertRowid), name: body.name, code, active: true } });
+    return reply
+      .status(201)
+      .send({ table: { id: Number(info.lastInsertRowid), name: body.name, code, active: true } });
   });
 
   app.patch("/api/tables/:id", async (req) => {
     const { establishmentId } = requireEstablishment(db, req);
     const id = Number((req.params as { id: string }).id);
     ownTable(establishmentId, id);
-    const body = z.object({ name: z.string().trim().min(1).max(40).optional(), active: z.boolean().optional() }).parse(req.body);
+    const body = z
+      .object({ name: z.string().trim().min(1).max(40).optional(), active: z.boolean().optional() })
+      .parse(req.body);
     if (body.name) {
-      const exists = db.prepare("SELECT id FROM tables WHERE establishment_id = ? AND name = ? AND id != ?").get(establishmentId, body.name, id) as { id: number } | undefined;
+      const exists = db
+        .prepare("SELECT id FROM tables WHERE establishment_id = ? AND name = ? AND id != ?")
+        .get(establishmentId, body.name, id) as { id: number } | undefined;
       if (exists) throw badRequest("Já existe uma mesa com esse nome.");
       db.prepare("UPDATE tables SET name = ? WHERE id = ?").run(body.name, id);
     }
@@ -82,7 +99,11 @@ export function registerTableRoutes(app: FastifyInstance): void {
     const id = Number((req.params as { id: string }).id);
     const table = ownTable(establishmentId, id);
     const url = `${app.deps.config.baseUrl}/c/${encodeURIComponent(String(est.slug))}/m/${encodeURIComponent(String(table.code))}`;
-    const svg = await QRCode.toString(url, { type: "svg", margin: 1, color: { dark: "#1F1713", light: "#FAF6F0" } });
+    const svg = await QRCode.toString(url, {
+      type: "svg",
+      margin: 1,
+      color: { dark: "#1F1713", light: "#FAF6F0" },
+    });
     return reply.type("image/svg+xml").send(svg);
   });
 }

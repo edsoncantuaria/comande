@@ -17,14 +17,28 @@ function detectImageType(buf: Buffer): "image/jpeg" | "image/png" | "image/webp"
   if (buf[0] === 0xff && buf[1] === 0xd8 && buf[2] === 0xff) return "image/jpeg";
   // PNG: 89 50 4E 47 0D 0A 1A 0A
   if (
-    buf[0] === 0x89 && buf[1] === 0x50 && buf[2] === 0x4e && buf[3] === 0x47 &&
-    buf[4] === 0x0d && buf[5] === 0x0a && buf[6] === 0x1a && buf[7] === 0x0a
-  ) return "image/png";
+    buf[0] === 0x89 &&
+    buf[1] === 0x50 &&
+    buf[2] === 0x4e &&
+    buf[3] === 0x47 &&
+    buf[4] === 0x0d &&
+    buf[5] === 0x0a &&
+    buf[6] === 0x1a &&
+    buf[7] === 0x0a
+  )
+    return "image/png";
   // WEBP: RIFF....WEBP
   if (
-    buf[0] === 0x52 && buf[1] === 0x49 && buf[2] === 0x46 && buf[3] === 0x46 &&
-    buf[8] === 0x57 && buf[9] === 0x45 && buf[10] === 0x42 && buf[11] === 0x50
-  ) return "image/webp";
+    buf[0] === 0x52 &&
+    buf[1] === 0x49 &&
+    buf[2] === 0x46 &&
+    buf[3] === 0x46 &&
+    buf[8] === 0x57 &&
+    buf[9] === 0x45 &&
+    buf[10] === 0x42 &&
+    buf[11] === 0x50
+  )
+    return "image/webp";
   return null;
 }
 
@@ -34,7 +48,9 @@ export function registerUploadRoutes(app: FastifyInstance): void {
   app.post("/api/items/:id/photo", async (req) => {
     const { establishmentId } = requireEstablishment(db, req);
     const itemId = Number((req.params as { id: string }).id);
-    const item = db.prepare("SELECT * FROM menu_items WHERE id = ? AND establishment_id = ?").get(itemId, establishmentId) as Record<string, unknown> | undefined;
+    const item = db
+      .prepare("SELECT * FROM menu_items WHERE id = ? AND establishment_id = ?")
+      .get(itemId, establishmentId) as Record<string, unknown> | undefined;
     if (!item) throw notFound("Item não encontrado.");
 
     const file = await req.file();
@@ -56,14 +72,20 @@ export function registerUploadRoutes(app: FastifyInstance): void {
     const detected = detectImageType(buf);
     if (!detected) throw badRequest("Formato inválido. Use JPG, PNG ou WebP.");
     // also ensure mime is not wildly different if provided
-    if (file.mimetype && !ALLOWED.has(file.mimetype) && file.mimetype !== "application/octet-stream") {
+    if (
+      file.mimetype &&
+      !ALLOWED.has(file.mimetype) &&
+      file.mimetype !== "application/octet-stream"
+    ) {
       // allow but prefer signature; signature is source of truth
     }
 
     // Resize/reduce with sharp
     const sharpMod = await import("sharp");
     const sharp = sharpMod.default;
-    const pipeline = sharp(buf, { failOn: "error" }).rotate().resize({ width: 1200, height: 1200, fit: "inside", withoutEnlargement: true });
+    const pipeline = sharp(buf, { failOn: "error" })
+      .rotate()
+      .resize({ width: 1200, height: 1200, fit: "inside", withoutEnlargement: true });
     let out: Buffer;
     let ext: string;
     if (detected === "image/jpeg") {
@@ -79,10 +101,21 @@ export function registerUploadRoutes(app: FastifyInstance): void {
     // final size guard
     if (out.length > 1024 * 1024) {
       // try harder for jpeg/webp
-      if (detected === "image/jpeg") out = await sharp(buf).rotate().resize({ width: 1000, height: 1000, fit: "inside", withoutEnlargement: true }).jpeg({ quality: 72 }).toBuffer();
-      else if (detected === "image/webp") out = await sharp(buf).rotate().resize({ width: 1000, height: 1000, fit: "inside", withoutEnlargement: true }).webp({ quality: 70 }).toBuffer();
+      if (detected === "image/jpeg")
+        out = await sharp(buf)
+          .rotate()
+          .resize({ width: 1000, height: 1000, fit: "inside", withoutEnlargement: true })
+          .jpeg({ quality: 72 })
+          .toBuffer();
+      else if (detected === "image/webp")
+        out = await sharp(buf)
+          .rotate()
+          .resize({ width: 1000, height: 1000, fit: "inside", withoutEnlargement: true })
+          .webp({ quality: 70 })
+          .toBuffer();
     }
-    if (out.length > 1024 * 1024) throw badRequest("A foto continua grande após redução. Use uma imagem menor.");
+    if (out.length > 1024 * 1024)
+      throw badRequest("A foto continua grande após redução. Use uma imagem menor.");
 
     fs.mkdirSync(app.deps.config.uploadDir, { recursive: true });
     const name = `item-${itemId}-${crypto.randomBytes(6).toString("hex")}.${ext}`;
@@ -94,7 +127,11 @@ export function registerUploadRoutes(app: FastifyInstance): void {
     if (old) {
       const oldPath = path.join(app.deps.config.uploadDir, old);
       if (oldPath.startsWith(app.deps.config.uploadDir) && fs.existsSync(oldPath)) {
-        try { fs.unlinkSync(oldPath); } catch { /* ignore */ }
+        try {
+          fs.unlinkSync(oldPath);
+        } catch {
+          /* ignore */
+        }
       }
     }
 
@@ -105,13 +142,19 @@ export function registerUploadRoutes(app: FastifyInstance): void {
   app.delete("/api/items/:id/photo", async (req) => {
     const { establishmentId } = requireEstablishment(db, req);
     const itemId = Number((req.params as { id: string }).id);
-    const item = db.prepare("SELECT * FROM menu_items WHERE id = ? AND establishment_id = ?").get(itemId, establishmentId) as Record<string, unknown> | undefined;
+    const item = db
+      .prepare("SELECT * FROM menu_items WHERE id = ? AND establishment_id = ?")
+      .get(itemId, establishmentId) as Record<string, unknown> | undefined;
     if (!item) throw notFound("Item não encontrado.");
     const old = item.photo_path ? String(item.photo_path) : null;
     if (old) {
       const oldPath = path.join(app.deps.config.uploadDir, old);
       if (oldPath.startsWith(app.deps.config.uploadDir) && fs.existsSync(oldPath)) {
-        try { fs.unlinkSync(oldPath); } catch { /* ignore */ }
+        try {
+          fs.unlinkSync(oldPath);
+        } catch {
+          /* ignore */
+        }
       }
     }
     db.prepare("UPDATE menu_items SET photo_path = NULL WHERE id = ?").run(itemId);
