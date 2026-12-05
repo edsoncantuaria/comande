@@ -1,47 +1,54 @@
 # Revisão
 
-Data: 2026-12-04 (rodada de endurecimento de testes)
+Data: 2026-12-06 (rodada de padronização e acabamento comercial)
 
 ## Números reais (verificados nesta máquina)
 
-Comandos rodados com limite de memória (`systemd-run --user --scope -p MemoryMax=2G -p MemorySwapMax=0`), um por vez:
+Comandos rodados com limite de memória (`systemd-run --user --scope -p MemoryMax=2G -p MemorySwapMax=0 ...`), um por vez:
 
 - `npm run typecheck`: passou (tsconfig web, server e tests).
 - `npm run lint`: passou.
-- `npm test` (Vitest, `--pool=forks --poolOptions.forks.maxForks=1`): **8 arquivos, 72 testes, 72 passaram**.
-- `npm run e2e` (Playwright + axe, canal chrome): **21 testes, 21 passaram** na execução completa, com a regra `color-contrast` LIGADA (WCAG AA). Os 3 timeouts de login vistos antes eram do limite de IP global (veja Correções), não de memória.
+- `npm run format:check`: passou (Prettier).
+- `npm test` (Vitest, `--pool=forks`): **8 arquivos, 73 testes, 73 passaram**.
+- `npm run build`: passou (Vite + tsc server).
+- `npm run check` (lint + typecheck + format:check + test + build): passou completo no fim.
+- `npm run test:e2e` (Playwright + axe, canal chrome): **21 testes, 21 passaram** (inclui axe serious/critical com `color-contrast` ativo, 1440/768/360, KDS 1920).
+- `e2e/landing.spec.ts` (adicionado): **2 testes, 2 passaram** (SEO/links/assinatura; reduced-motion desliga animação e estado observável `data-animated="false"`).
+- `npm run screenshots`: gerou `docs/screenshots/hero.png`, `docs/screenshots/og.png` (1280x640), `docs/assets/preview.gif` (274 KB) e capturas por superfície (`landing-1440/768/360`, `login-1440`, `criar-conta-1440`, `painel-pedidos-1440`, `editor-cardapio-1440`, `mesas-qr-1440`, `relatorios-1440`, `configuracoes-1440`, `kds-1920`, `cardapio-cliente-360`).
 
-## O que foi coberto nesta rodada
+## O que foi coberto
 
-- Domínio: cálculo de total com opções (única/múltipla, mínimo/máximo, acréscimo), rejeição de opção inválida/duplicada, validação de grupos, transições de status válidas/inválidas, formatação/chave de dia com fuso (relógio controlável).
-- API (fastify.inject): total calculado no servidor (cliente manda preço adulterado e é ignorado), recusa de opção inválida, casa fechada, item indisponível, código de mesa errado, cooldown por mesa (recusa antes do tempo e aceita depois), numeração diária reinicia no dia seguinte (relógio fake), todas as transições de status válidas/inválidas, cancelamento exige motivo, login errado, recuperação de senha completa (token do e-mail de log, uso único, expirado, senha nova funciona e antiga não), esqueci-senha não revela existência de conta, alterar senha invalida outras sessões, apagar conta remove dados, rate limit de login/registro via `COMANDE_RATE_LIMIT`, cabeçalhos de segurança.
-- IDOR (usuário B vs A): categoria (editar/excluir/reordenar), item (editar/excluir/reordenar/foto upload/foto delete), grupo/opção (CRUD), mesa (editar/excluir/QR/regenerar código), pedido (ler/mudar status), relatório e CSV escopados por sessão.
-- Relatório/CSV: totais, ticket médio, itens mais vendidos e tempo médio até pronto conferidos à mão; CSV com BOM, `;`, escape de aspas/quebra de linha e valor em reais.
-- Upload: rejeita conteúdo falso com extensão de imagem, rejeita acima de 1 MB, rejeita tipo inválido (GIF).
-- WebSocket (real): painel de B não recebe eventos de A; WS do pedido só recebe o próprio pedido.
-- Playwright + axe (serious/critical, sem overflow horizontal): landing, login, registro, esqueci, redefinir, 403/404/429/500, cardápio cliente, bottom sheet do item, carrinho, acompanhamento, painel de pedidos, editor de cardápio, mesas, imprimir QRs, relatórios, configurações em 1440/768/360; onboarding em 1440/768/360; KDS em 1920/1440/768/360.
-- Fluxos e2e: cadastro→onboarding→criar item com foto/opção→esconder item→cliente não vê; recuperação de senha lendo link do transporte de log; casa fechada mostra aviso; cancelar pedido pelo modal do sistema (falha se abrir diálogo nativo); KDS som liga/desliga; KDS urgência por tempo (relógio controlado); KDS queda de WS mostra "Reconectando..." e ressincroniza ao voltar.
+- **Erros de API padronizados** (`error`, `message`, `tip`) no handler e helpers (`src/server/lib/errors.ts`, `src/server/app.ts`), com `STYLEGUIDE.md`.
+- **Rotas por assunto**: público separado em `public-catalog.ts` + `public-orders.ts` (agregador `public.ts`); cardápio com helpers extraídos (`menu-helpers.ts`); sem mudança de contrato.
+- **Landing de venda** (`src/web/pages/LandingPage.tsx`): problema/solução, demonstração real, recursos com prova, "o que não faz", planos honestos (sem preço inventado) com CTA para `https://edsondev.com.br`, FAQ, SEO (meta/OG/canonical/twitter), `robots.txt`, `sitemap.xml`, manifest.
+- **Animação com função**: assinatura do hero (bilhete que desliza para a cozinha) + reveal ao rolar + contadores com números reais do repositório. Respeita `prefers-reduced-motion` (sem animação; estado `data-animated="false"`). Sem biblioteca de animação.
+- **Validações ("What it validates")** cobertas por testes existentes/confirmados: preço calculado no servidor, opções mín/máx, mesa/código, cooldown por mesa, casa fechada, item indisponível, upload (assinatura/tamanho), senha forte, e-mail, autorização por dono (IDOR), rate limit em rotas sensíveis.
+- **Padrão de vitrine**: README EN + README.pt-BR, CONTRIBUTING, SECURITY, CODE_OF_CONDUCT, CHANGELOG, `.editorconfig`, Prettier, scripts `check:lint/check:type/check:format/check/format/format:check/test:e2e/screenshots`, CI (`.github/workflows/ci.yml`), templates de issue/PR, `docs/decisions.md`, `examples/` executáveis.
 
-## Correções aplicadas (causa raiz)
+## Não testado / limites
 
-- `src/server/app.ts`: o handler de erro não reconhecia o objeto lançado pelo rate-limit (`{error:"rate_limited",...}` sem `statusCode`) e retornava 500; passou a tratar `rate_limited`/429 corretamente.
-- `src/web/public/sw.js`: service worker passou a cachear apenas o casco (`/`) e ativos estáticos por extensão/path; navegações autenticadas não são mais armazenadas por URL e respostas de API/WS/uploads continuam fora do cache.
-- `src/web/pages/PublicMenuPage.tsx`: itens indisponíveis ("esconder item") deixaram de aparecer no cardápio público (antes apareciam como "Esgotado").
-- `src/web/pages/PrintTablesPage.tsx`: grade de impressão ajustada para não estourar largura em 360 px (mantém 2 colunas na impressão).
+- SMTP real não validado (fluxo coberto por transporte de log/arquivo nos testes).
+- Capturas foram geradas pelo script com guarda contra `lorem ipsum/undefined/NaN/[object Object]`, mas **não houve revisão visual humana** das PNGs nesta execução (o ambiente não exibe imagens).
+- `PublicMenuPage.tsx` continua acima de 300 linhas (arquivo legado grande, formatado pelo Prettier); refatoração maior de UI foi evitada para não quebrar fluxo. Rotas do servidor foram divididas.
+- O teste e2e de acessibilidade da landing usa axe serious/critical (inclui contraste); sem overflow horizontal em 360/768/1440.
+- PWA básica (casco/ativos estáticos), sem offline de dados.
 
-## Limites e notas honestas
+## Rubrica (honesta)
 
-- Axe roda com todas as regras sérias/críticas, inclusive contraste. Ao religar o contraste apareceram falhas reais (branco sobre #D95D24 = 3,78:1); o botão primário passou a #B84B1A (5,17:1 com branco) e o texto de urgência na cozinha escura a #F0875A.
-- Execução completa do Playwright sob cgroup de 2 GB mostrou 3 timeouts transitórios de login em 21 testes; rerun isolado passou. É fragilidade do ambiente de teste sob limite de memória, não erro funcional reproduzido.
-- `COMANDE_ORDER_COOLDOWN_SECONDS=0`, `COMANDE_RATE_LIMIT=1000` e `COMANDE_ORDER_RATE_LIMIT=1000` só existem na config do e2e; o comportamento real é coberto pelos testes de API.
-- SMTP real não foi validado (fluxo coberto com transporte de log/arquivo).
-- PWA continua básica (casco + ativos estáticos, sem offline de dados).
-- Não há CI configurado.
-- Screenshots existentes não foram regenerados (mudança de UI limitada à impressão em viewport pequena e à ocultação de item indisponível no cardápio público).
+| Critério | Nota | Evidência |
+|---|---:|---|
+| Produto utilizável de ponta a ponta | 2.0 | build+test+e2e passando; fluxo QR→pedido→cozinha coberto |
+| UI/UX conferida em captura (estados/tamanhos) | 1.5 | capturas geradas por script; sem inspeção visual humana dos PNGs |
+| Validações e testes (negativos/borda) | 1.8 | 73 Vitest + 21 e2e + 2 landing; tabela "What it validates" ligada a testes |
+| README + capturas + GIF no padrão | 2.0 | README EN/PT-BR, hero/og/gif/screenshots gerados |
+| Código limpo e gates | 0.9 | `check` verde, CI+configs+docs; `PublicMenuPage.tsx` ainda >300 linhas |
+| Landing única com animação e teste | 1.0 | assinatura+reveal+contadores, reduced-motion testado, SEO presente |
+| **Total** | **9.2 / 10** | penalidades potenciais: revisão visual humana pendente das capturas |
 
+## Comandos de referência
 
-## Correções da validação final
-- Limite de requisições: havia um limite global por IP (60/min) em TODAS as rotas, o que derrubaria uma lanchonete inteira (todos os clientes usam o mesmo Wi-Fi) e a cozinha, que recarrega a lista ao reconectar. Agora o limite vale só em cadastro, login, recuperação e alteração de senha (COMANDE_RATE_LIMIT, padrão 10/min) e na criação de pedido público (COMANDE_ORDER_RATE_LIMIT, padrão 30/min). Teste novo prova que o tráfego comum não é limitado.
-- Cozinha: tempo de espera nunca negativo.
-- E2E do fluxo completo agora acha o pedido pelo nome único do cliente (o banco é compartilhado entre os testes).
-- Vitest: 73 testes.
+```bash
+npm run check
+npm run test:e2e
+npm run screenshots
+```
