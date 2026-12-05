@@ -1,0 +1,23 @@
+name: Melhoria
+description: Sugestão de melhoria ou novo comportamento
+labels: ["enhancement"]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: Problema ou necessidade
+      description: Qual situação isso resolve?
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposta
+      description: Como você imagina que funcione?
+    validations:
+      required: true
+  - type: textarea
+    id: scope
+    attributes:
+      label: Fora de escopo / riscos
+      description: O que isso não deve fazer? Há risco de regra de negócio?

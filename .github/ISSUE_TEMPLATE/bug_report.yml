@@ -1,0 +1,35 @@
+name: Bug
+description: Algo quebrou ou se comportou de forma inesperada
+labels: ["bug"]
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: O que aconteceu
+      description: O que você esperava e o que aconteceu de fato.
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Passos para reproduzir
+      placeholder: |
+        1. ...
+        2. ...
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Versão/commit
+      placeholder: main @ abc1234
+  - type: input
+    id: node
+    attributes:
+      label: Node.js
+      placeholder: "22.x"
+  - type: textarea
+    id: logs
+    attributes:
+      label: Logs (sem segredos)
+      render: shell

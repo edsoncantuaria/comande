@@ -1,0 +1,8 @@
+dist/
+node_modules/
+data/
+test-results/
+playwright-report/
+docs/screenshots/
+docs/assets/
+*.min.js

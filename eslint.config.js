@@ -16,12 +16,28 @@ export default tseslint.config(
     },
   },
   {
-    files: ["src/server/**/*.ts", "src/shared/**/*.ts", "tests/**/*.ts", "e2e/**/*.ts", "vite.config.ts", "vitest.config.ts", "e2e/playwright.config.ts"],
+    files: [
+      "src/server/**/*.ts",
+      "src/shared/**/*.ts",
+      "tests/**/*.ts",
+      "e2e/**/*.ts",
+      "scripts/**/*.ts",
+      "vite.config.ts",
+      "vitest.config.ts",
+      "e2e/playwright.config.ts",
+    ],
+    languageOptions: { globals: { ...globals.node } },
+  },
+  {
+    files: ["examples/**/*.{js,mjs}"],
     languageOptions: { globals: { ...globals.node } },
   },
   {
     rules: {
-      "@typescript-eslint/no-unused-vars": ["error", { argsIgnorePattern: "^_", varsIgnorePattern: "^_" }],
+      "@typescript-eslint/no-unused-vars": [
+        "error",
+        { argsIgnorePattern: "^_", varsIgnorePattern: "^_" },
+      ],
       "no-console": "off",
     },
   },
