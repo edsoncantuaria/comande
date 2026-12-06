@@ -64,6 +64,27 @@ curl -s http://127.0.0.1:3000/api/health
 # {"ok":true}
 ```
 
+## Run as a demo (Docker)
+
+Production image, port 3000, SQLite and uploads in a volume at `/data`:
+
+```sh
+docker build -t edsondev-demo-comande .
+docker run -d --name edsondev-demo-comande -p 3000:3000 \
+  -e COMANDE_BASE_URL=https://comande.edsondev.com.br -e COMANDE_TRUST_PROXY=1 \
+  -e DEMO_RESET_HOURS=6 -m 192m -v comande_data:/data edsondev-demo-comande
+```
+
+On the first boot the entrypoint generates a random session secret persisted in the volume
+(`/data/session_secret.txt`, never committed), serves on `0.0.0.0:3000`, seeds the demo house (`COMANDE_SEED=1`)
+and keeps e-mail in `log` mode — nothing external is contacted. Every `DEMO_RESET_HOURS` hours (default 6;
+`0` disables it) the app process restarts with a fresh database (`COMANDE_RESET_DB=1` recreates the SQLite with
+migrations + seed); the container stays up and each restart is logged to stdout. Health check: `GET /api/health`
+(also used by the Docker `HEALTHCHECK`).
+
+Demo credential: `demo@comande.local` / `comande123`.
+```
+
 ## What it validates
 
 | Rule | Covered by |

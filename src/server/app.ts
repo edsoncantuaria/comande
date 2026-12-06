@@ -56,7 +56,7 @@ export async function buildApp(config: AppConfig): Promise<FastifyInstance> {
   const app = Fastify({
     logger: config.nodeEnv !== "test",
     bodyLimit: 1024 * 1024, // 1MB default (uploads handled by multipart)
-    trustProxy: false,
+    trustProxy: config.trustProxy,
   });
 
   app.decorate("deps", { config, db, mailer, wsHub } as AppDeps);

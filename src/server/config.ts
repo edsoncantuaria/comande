@@ -20,6 +20,7 @@ export interface AppConfig {
   seed: boolean;
   uploadDir: string;
   timezone: string;
+  trustProxy: boolean;
 }
 
 export function loadConfig(env: NodeJS.ProcessEnv = process.env): AppConfig {
@@ -48,5 +49,6 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): AppConfig {
       ? path.resolve(env.COMANDE_UPLOAD_DIR)
       : path.resolve(root, "data", "uploads"),
     timezone: env.COMANDE_TIMEZONE ?? "America/Sao_Paulo",
+    trustProxy: env.COMANDE_TRUST_PROXY === "1",
   };
 }
