@@ -10,11 +10,20 @@ RUN npm run build
 FROM node:24-alpine AS deps
 WORKDIR /app
 COPY package.json package-lock.json ./
-RUN npm ci --omit=dev
+# react, react-dom e react-router entram só no bundle do front (dist/web); o servidor não importa.
+# Tipos, sourcemaps e docs dos pacotes também não servem em produção.
+RUN npm ci --omit=dev --no-audit --no-fund \
+    && rm -rf node_modules/react node_modules/react-dom node_modules/react-router node_modules/react-router-dom \
+    && find node_modules -type f \( -name '*.d.ts' -o -name '*.d.mts' -o -name '*.d.cts' -o -name '*.map' -o -name '*.md' -o -name '*.markdown' \) -delete \
+    && npm cache clean --force
 
-FROM node:24-alpine
+# Runtime: Alpine com o Node 24 dos pacotes (bem menor que node:24-alpine). O ICU reduzido
+# basta: o servidor só usa Intl.DateTimeFormat#formatToParts com fuso (dayKey).
+FROM alpine:3.24
 ENV NODE_ENV=production \
     PORT=3000
+RUN apk add --no-cache nodejs \
+    && addgroup -g 1000 node && adduser -u 1000 -G node -s /bin/sh -D node
 WORKDIR /app
 COPY --from=build --chown=node:node /app/dist dist
 COPY --chown=node:node migrations migrations
