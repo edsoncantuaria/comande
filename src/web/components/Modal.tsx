@@ -1,15 +1,25 @@
 import { useEffect, useId, useRef } from "react";
+import { IconClose } from "../ui/Icons";
 
 interface ModalProps {
   open: boolean;
   title: string;
   children: React.ReactNode;
-  actions: React.ReactNode;
+  actions?: React.ReactNode;
   onClose: () => void;
   tone?: "default" | "danger";
+  role?: "dialog" | "alertdialog";
 }
 
-export function Modal({ open, title, children, actions, onClose, tone = "default" }: ModalProps) {
+export function Modal({
+  open,
+  title,
+  children,
+  actions,
+  onClose,
+  tone = "default",
+  role = "alertdialog",
+}: ModalProps) {
   const titleId = useId();
   const bodyId = useId();
   const panelRef = useRef<HTMLDivElement>(null);
@@ -19,7 +29,6 @@ export function Modal({ open, title, children, actions, onClose, tone = "default
   useEffect(() => {
     if (!open) return;
     const previous = document.activeElement as HTMLElement | null;
-    // focus first focusable
     const t = window.setTimeout(() => {
       const panel = panelRef.current;
       if (!panel) return;
@@ -78,23 +87,32 @@ export function Modal({ open, title, children, actions, onClose, tone = "default
       <div
         ref={panelRef}
         className="modal-panel"
-        role="alertdialog"
+        role={role}
         aria-modal="true"
         aria-labelledby={titleId}
         aria-describedby={bodyId}
         tabIndex={-1}
       >
-        <h2
-          id={titleId}
-          className="modal-title"
-          style={tone === "danger" ? { color: "#8E2D23" } : undefined}
-        >
-          {title}
-        </h2>
+        <div className="modal-header">
+          <h2
+            id={titleId}
+            className="font-display text-xl m-0"
+            style={tone === "danger" ? { color: "var(--guava-deep)" } : undefined}
+          >
+            {title}
+          </h2>
+          <button type="button" onClick={onClose} className="btn btn--icon" aria-label="Fechar">
+            <IconClose size={18} />
+          </button>
+        </div>
         <div id={bodyId} className="modal-body">
           {children}
+          {actions ? (
+            <div className="flex flex-wrap justify-end gap-2.5 mt-6 pt-4 border-t border-dashed border-[var(--border-soft)]">
+              {actions}
+            </div>
+          ) : null}
         </div>
-        <div className="modal-actions">{actions}</div>
       </div>
     </div>
   );

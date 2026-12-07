@@ -40,3 +40,20 @@
 - Autorização por estabelecimento (dono) em toda rota de painel; rotas públicas só por slug+código de mesa ou token do pedido.
 - Rate limit só em rotas sensíveis (credenciais e criação pública de pedido), para não derrubar uma casa inteira atrás de um Wi-Fi compartilhado.
 - Erro de API sempre com `error` (código), `message` (humana) e `tip` (ação) quando houver.
+
+## Redesign "Azulejo & Feira" e modularização do front-end (2026-12-07)
+
+Quebra dos arquivos grandes de `src/web/` por assunto (`src/web/ui/`, `src/web/styles/`, `src/web/features/*`) sem alterar contratos de API, WebSocket ou regras de negócio:
+
+| Arquivo                               | Antes | Depois | O que foi extraído                                                                                        |
+| ------------------------------------- | ----: | -----: | --------------------------------------------------------------------------------------------------------- |
+| `src/web/pages/PublicMenuPage.tsx`    |  1028 |    254 | `features/menu/` (`ItemSheet`, `CartSheet`, `CheckoutSheet`, `BagPanel`, `MenuCard`)                      |
+| `src/web/pages/MenuEditorPage.tsx`    |   955 |    252 | `features/editor/` (`CategoryCard`, `ItemEditorModal`, `OptionGroupsEditor`, `editor-types`)              |
+| `src/web/pages/LandingPage.tsx`       |   947 |     22 | `features/landing/` (`LandingNav`, `LandingHero`, `LandingDemo`, `LandingSections`, `LandingPlansFaq`)    |
+| `src/web/pages/OrdersPage.tsx`        |   552 |    255 | `features/orders/` (`OrderCard`, `order-types`)                                                           |
+| `src/web/pages/KdsPage.tsx`           |   545 |    238 | `features/orders/` (`KdsTicket`, `order-types`) + `ui/RailNav`                                            |
+| `src/web/styles.css`                  |   531 |     10 | `styles/` (`fonts`, `tokens`, `base`, `buttons`, `surfaces`, `motion`, `landing`, `menu`, `panel`, `kds`) |
+| `src/web/pages/SettingsPage.tsx`      |   334 |    158 | `features/settings/AccountSecuritySection.tsx`                                                            |
+| `src/web/pages/OrderTrackingPage.tsx` |   323 |    229 | Reaproveitamento de `ui/PriceTag`, `ui/Skeleton`, `ui/Icons`                                              |
+
+Resultado do `medir_codigo.py`: `0` arquivos > 300 linhas em `src/web`, `0` arquivos > 500 linhas no projeto, `0` escapes de tipo, `0` TODO.

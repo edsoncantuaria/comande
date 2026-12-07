@@ -1,4 +1,5 @@
 import { createContext, useCallback, useContext, useMemo, useState } from "react";
+import { IconAlert, IconCheck } from "../ui/Icons";
 
 type ToastKind = "success" | "error" | "info";
 interface Toast {
@@ -27,30 +28,21 @@ export function ToastProvider({ children }: { children: React.ReactNode }) {
   return (
     <Ctx.Provider value={value}>
       {children}
-      <div
-        role="region"
-        aria-live="polite"
-        aria-label="Notificações"
-        style={{
-          position: "fixed",
-          right: 16,
-          bottom: 16,
-          display: "flex",
-          flexDirection: "column",
-          gap: 8,
-          zIndex: 120,
-          maxWidth: "min(420px, calc(100vw - 32px))",
-        }}
-      >
-        {toasts.map((t) => (
-          <div
-            key={t.id}
-            className={`notice ${t.kind === "error" ? "notice-error" : t.kind === "success" ? "notice-success" : ""}`}
-            role="status"
-          >
-            {t.message}
-          </div>
-        ))}
+      <div role="region" aria-live="polite" aria-label="Notificações" className="toast-stack">
+        {toasts.map((t) => {
+          const cls =
+            t.kind === "error"
+              ? "toast toast--error"
+              : t.kind === "success"
+                ? "toast toast--ok"
+                : "toast toast--info";
+          return (
+            <div key={t.id} className={cls} role="status">
+              {t.kind === "error" ? <IconAlert size={18} /> : <IconCheck size={18} />}
+              <span>{t.message}</span>
+            </div>
+          );
+        })}
       </div>
     </Ctx.Provider>
   );

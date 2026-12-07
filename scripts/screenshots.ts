@@ -133,7 +133,7 @@ async function main() {
     await page.waitForTimeout(500);
 
     // Panel pages
-    await page.goto(`${baseURL}/painel/pedidos`, { waitUntil: "networkidle" });
+    await page.goto(`${baseURL}/painel`, { waitUntil: "networkidle" });
     await page.waitForTimeout(500);
     await snap(page, "painel-pedidos-1440.png");
 

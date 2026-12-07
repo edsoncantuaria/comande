@@ -13,57 +13,30 @@ export function AuthShell({
   footer?: React.ReactNode;
 }) {
   return (
-    <div className="page" style={{ background: "var(--paper)" }}>
-      <header style={{ padding: "24px 0" }}>
-        <div className="container-shell">
+    <div className="auth-page">
+      <div className="awning-top-bar" aria-hidden="true" />
+      <header className="py-5">
+        <div className="wrap">
           <Link
             to="/"
-            style={{ textDecoration: "none" }}
+            className="inline-flex items-center no-underline"
             aria-label="Comandê, ir para a página inicial"
           >
-            <Brand />
+            <Brand size={38} />
           </Link>
         </div>
       </header>
-      <main
-        id="conteudo"
-        className="page-main"
-        style={{ display: "flex", alignItems: "flex-start", padding: "24px 0 64px" }}
-      >
-        <div className="container-shell" style={{ display: "grid", placeItems: "center" }}>
-          <div className="card" style={{ width: "min(520px, 100%)", padding: "32px 28px" }}>
-            <p
-              style={{
-                color: "var(--terra-text)",
-                fontWeight: 700,
-                fontSize: 13,
-                letterSpacing: "0.06em",
-                textTransform: "uppercase",
-                marginBottom: 10,
-              }}
-            >
-              Comandê
-            </p>
-            <h1
-              className="font-display"
-              style={{ fontSize: 40, lineHeight: 1.1, marginBottom: 10, color: "var(--ink)" }}
-            >
-              {title}
-            </h1>
-            <p
-              style={{ color: "var(--ink-muted)", fontSize: 16, lineHeight: 1.6, marginBottom: 24 }}
-            >
-              {subtitle}
-            </p>
-            {children}
-            {footer ? (
-              <div
-                style={{ marginTop: 20, color: "var(--ink-muted)", fontSize: 14, lineHeight: 1.6 }}
-              >
-                {footer}
-              </div>
-            ) : null}
-          </div>
+      <main id="conteudo" className="auth-main">
+        <div className="auth-card">
+          <span className="pill-kicker pill-kicker--butter mb-3">Comandê</span>
+          <h1 className="font-display text-3xl sm:text-4xl mb-2 text-[var(--ink)]">{title}</h1>
+          <p className="text-[var(--ink-muted)] text-base mb-6">{subtitle}</p>
+          {children}
+          {footer ? (
+            <div className="mt-6 pt-4 border-t border-dashed border-[var(--border-soft)] text-sm text-[var(--ink-muted)]">
+              {footer}
+            </div>
+          ) : null}
         </div>
       </main>
     </div>

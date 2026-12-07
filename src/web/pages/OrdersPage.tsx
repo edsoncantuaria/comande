@@ -1,48 +1,25 @@
-import { useCallback, useEffect, useMemo, useState } from "react";
-import { api, ApiError } from "../lib/api";
-import { formatBRL, formatDailyNumber, formatTimeAgo, statusLabel } from "../lib/format";
-import { useWs } from "../lib/useWs";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { Link } from "react-router-dom";
 import { Modal } from "../components/Modal";
 import { useToast } from "../components/Toast";
-
-type OrderStatus = "novo" | "preparando" | "pronto" | "entregue" | "cancelado";
-interface OrderItem {
-  id?: number;
-  name: string;
-  quantity: number;
-  unitPriceCents: number;
-  optionsPriceCents: number;
-  lineTotalCents: number;
-  note: string | null;
-  options: Array<{ groupName: string; optionName: string; priceCents: number }>;
-}
-interface Order {
-  id: number;
-  dailyNumber: number;
-  status: OrderStatus;
-  origin: string;
-  customerName: string | null;
-  note: string | null;
-  totalCents: number;
-  createdAt: string;
-  preparingAt: string | null;
-  readyAt: string | null;
-  deliveredAt: string | null;
-  canceledAt: string | null;
-  cancelReason: string | null;
-  tableName: string | null;
-  publicToken?: string;
-  items: OrderItem[];
-}
-
-const COLUMNS: Array<{ status: OrderStatus; title: string }> = [
-  { status: "novo", title: "Novos" },
-  { status: "preparando", title: "Preparando" },
-  { status: "pronto", title: "Prontos" },
-];
+import { OrderCard } from "../features/orders/OrderCard";
+import { ORDER_COLUMNS, type Order, type OrderStatus } from "../features/orders/order-types";
+import { api, ApiError } from "../lib/api";
+import { useAuth } from "../lib/auth";
+import { formatBRL, formatDailyNumber, statusLabel } from "../lib/format";
+import { useReducedMotion, withViewTransition } from "../lib/motion";
+import { useWs } from "../lib/useWs";
+import { Button } from "../ui/Button";
+import { EmptyState } from "../ui/EmptyState";
+import { Field, Input } from "../ui/Field";
+import { IconArrowRight, IconBell, IconCheck, IconFlame } from "../ui/Icons";
+import { CardSkeletonList } from "../ui/Skeleton";
+import { ConnectionPill } from "../ui/StatusBadge";
 
 export function OrdersPage() {
+  const { establishment } = useAuth();
   const { show } = useToast();
+  const reduced = useReducedMotion();
   const [orders, setOrders] = useState<Order[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -50,12 +27,19 @@ export function OrdersPage() {
   const [cancelReason, setCancelReason] = useState("");
   const [busyId, setBusyId] = useState<number | null>(null);
   const [showDelivered, setShowDelivered] = useState(false);
+  const [enteredIds, setEnteredIds] = useState<Set<number>>(new Set());
+  const seenRef = useRef<Set<number>>(new Set());
+  const initRef = useRef(false);
 
   const load = useCallback(async () => {
     try {
       const qs = showDelivered ? "" : "?active=1";
       const data = await api<{ orders: Order[] }>(`/api/orders${qs}`);
       setOrders(data.orders);
+      if (!initRef.current) {
+        data.orders.forEach((o) => seenRef.current.add(o.id));
+        initRef.current = true;
+      }
       setError(null);
     } catch (err) {
       setError(err instanceof ApiError ? err.message : "Não foi possível carregar pedidos.");
@@ -71,11 +55,19 @@ export function OrdersPage() {
   const wsStatus = useWs("/ws/painel", (msg) => {
     const m = msg as { type?: string; order?: Order };
     if ((m.type === "pedido.criado" || m.type === "pedido.atualizado") && m.order) {
-      setOrders((prev) => {
-        const exists = prev.some((o) => o.id === m.order!.id);
-        if (!exists) return [m.order!, ...prev];
-        return prev.map((o) => (o.id === m.order!.id ? m.order! : o));
-      });
+      const incoming = m.order;
+      const isNew = m.type === "pedido.criado" && !seenRef.current.has(incoming.id);
+      seenRef.current.add(incoming.id);
+      if (isNew) {
+        setEnteredIds((prev) => new Set(prev).add(incoming.id));
+      }
+      withViewTransition(() => {
+        setOrders((prev) => {
+          const exists = prev.some((o) => o.id === incoming.id);
+          if (!exists) return [incoming, ...prev];
+          return prev.map((o) => (o.id === incoming.id ? incoming : o));
+        });
+      }, reduced);
     }
   });
 
@@ -99,7 +91,9 @@ export function OrdersPage() {
         method: "PATCH",
         body: JSON.stringify({ status }),
       });
-      setOrders((prev) => prev.map((o) => (o.id === order.id ? data.order : o)));
+      withViewTransition(() => {
+        setOrders((prev) => prev.map((o) => (o.id === order.id ? data.order : o)));
+      }, reduced);
     } catch (err) {
       show(err instanceof ApiError ? err.message : "Não foi possível atualizar.", "error");
     } finally {
@@ -131,153 +125,87 @@ export function OrdersPage() {
 
   return (
     <div>
-      <div
-        style={{
-          display: "flex",
-          justifyContent: "space-between",
-          gap: 16,
-          alignItems: "flex-start",
-          marginBottom: 20,
-          flexWrap: "wrap",
-        }}
-      >
+      <header className="page-head">
         <div>
-          <p
-            style={{
-              color: "var(--terra-text)",
-              fontWeight: 700,
-              fontSize: 13,
-              letterSpacing: "0.06em",
-              textTransform: "uppercase",
-              marginBottom: 6,
-            }}
-          >
-            Painel
-          </p>
-          <h1
-            className="font-display"
-            style={{ fontSize: 40, lineHeight: 1.1, color: "var(--ink)" }}
-          >
-            Pedidos
-          </h1>
-          <p style={{ color: "var(--ink-muted)", marginTop: 8 }}>
+          <span className="pill-kicker pill-kicker--butter">
+            {establishment ? `${establishment.name} · Painel` : "Painel"}
+          </span>
+          <h1 className="page-head__title">Pedidos</h1>
+          <p className="text-sm text-[var(--ink-muted)]">
             Acompanhe o que entrou e mova cada pedido até a entrega.
           </p>
         </div>
-        <div style={{ display: "flex", gap: 10, alignItems: "center", flexWrap: "wrap" }}>
-          <span
-            style={{
-              fontSize: 13,
-              color: wsStatus === "open" ? "#1F5A3D" : "var(--amber)",
-              fontWeight: 600,
-            }}
-          >
-            {wsStatus === "open"
-              ? "Ao vivo"
-              : wsStatus === "connecting"
-                ? "Reconectando…"
-                : "Sem conexão ao vivo"}
-          </span>
-          <label
-            style={{
-              display: "inline-flex",
-              gap: 8,
-              alignItems: "center",
-              fontSize: 14,
-              color: "var(--ink-muted)",
-            }}
-          >
+
+        <div className="flex flex-wrap items-center gap-3">
+          <ConnectionPill status={wsStatus} />
+          <label className="check-row px-3.5 rounded-full bg-[var(--surface)] border border-[var(--border-soft)] text-sm">
             <input
               type="checkbox"
               checked={showDelivered}
               onChange={(e) => setShowDelivered(e.target.checked)}
-              style={{ accentColor: "var(--terra)" }}
             />
-            Mostrar entregues/cancelados
+            <span>Mostrar entregues/cancelados</span>
           </label>
-          <button className="btn btn-secondary btn-sm" onClick={() => void load()}>
-            Atualizar
-          </button>
+          <Link to="/cozinha" className="btn btn--teal btn--sm">
+            Abrir cozinha
+            <IconArrowRight size={16} />
+          </Link>
         </div>
-      </div>
+      </header>
 
       {error && (
-        <div className="notice notice-error" role="alert" style={{ marginBottom: 16 }}>
+        <div
+          role="alert"
+          className="mb-4 p-4 rounded-2xl bg-[var(--guava-soft)] text-[var(--guava-deep)] font-bold text-sm"
+        >
           {error}
         </div>
       )}
+
       {loading ? (
-        <p style={{ color: "var(--ink-muted)" }}>Carregando pedidos…</p>
+        <CardSkeletonList count={3} />
       ) : (
         <>
-          <div
-            style={{
-              display: "grid",
-              gridTemplateColumns: "repeat(3, minmax(0, 1fr))",
-              gap: 16,
-              alignItems: "start",
-            }}
-          >
-            {COLUMNS.map((col) => {
+          <div className="orders-board" aria-live="polite">
+            {ORDER_COLUMNS.map((col) => {
               const list = active.filter((o) => o.status === col.status);
               return (
                 <section
                   key={col.status}
+                  className="orders-col"
                   aria-labelledby={`col-${col.status}`}
-                  style={{ minWidth: 0 }}
                 >
-                  <div
-                    style={{
-                      display: "flex",
-                      justifyContent: "space-between",
-                      alignItems: "baseline",
-                      marginBottom: 12,
-                      gap: 8,
-                    }}
-                  >
-                    <h2
-                      id={`col-${col.status}`}
-                      style={{
-                        fontSize: 14,
-                        fontWeight: 700,
-                        color: "var(--ink-muted)",
-                        textTransform: "uppercase",
-                        letterSpacing: "0.05em",
-                      }}
-                    >
-                      {col.title}
+                  <div className={`orders-col__head orders-col__head--${col.status}`}>
+                    <h2 id={`col-${col.status}`} className="flex items-center gap-2 text-lg m-0">
+                      {col.status === "novo" && <IconBell size={18} />}
+                      {col.status === "preparando" && <IconFlame size={18} />}
+                      {col.status === "pronto" && <IconCheck size={18} />}
+                      <span>{col.title}</span>
                     </h2>
-                    <span
-                      style={{
-                        fontSize: 13,
-                        color: "var(--ink-muted)",
-                        fontVariantNumeric: "tabular-nums",
-                      }}
-                    >
-                      {list.length}
-                    </span>
+                    <span className="orders-col__count tabular-nums">{list.length}</span>
                   </div>
-                  <div style={{ display: "grid", gap: 12 }}>
-                    {list.length === 0 && (
-                      <div
-                        className="card"
-                        style={{ padding: 18, color: "var(--ink-muted)", fontSize: 14 }}
-                      >
-                        Nenhum pedido aqui.
-                      </div>
-                    )}
-                    {list.map((order) => (
-                      <OrderCard
-                        key={order.id}
-                        order={order}
-                        busy={busyId === order.id}
-                        onMove={move}
-                        onCancel={(o) => {
-                          setCancelTarget(o);
-                          setCancelReason("");
-                        }}
+
+                  <div className="orders-col__list">
+                    {list.length === 0 ? (
+                      <EmptyState
+                        title={`Sem pedidos em ${col.title.toLowerCase()}`}
+                        description="Assim que um cliente enviar um pedido, ele aparece aqui ao vivo."
                       />
-                    ))}
+                    ) : (
+                      list.map((order) => (
+                        <OrderCard
+                          key={order.id}
+                          order={order}
+                          isNew={enteredIds.has(order.id)}
+                          busy={busyId === order.id}
+                          onMove={(o, s) => void move(o, s)}
+                          onCancel={(o) => {
+                            setCancelTarget(o);
+                            setCancelReason("");
+                          }}
+                        />
+                      ))
+                    )}
                   </div>
                 </section>
               );
@@ -285,54 +213,22 @@ export function OrdersPage() {
           </div>
 
           {showDelivered && delivered.length > 0 && (
-            <section style={{ marginTop: 28 }}>
-              <h2
-                style={{
-                  fontSize: 14,
-                  fontWeight: 700,
-                  color: "var(--ink-muted)",
-                  textTransform: "uppercase",
-                  letterSpacing: "0.05em",
-                  marginBottom: 12,
-                }}
-              >
-                Entregues e cancelados
-              </h2>
-              <div style={{ display: "grid", gap: 10 }}>
-                {delivered.map((order) => (
-                  <div
-                    key={order.id}
-                    className="card"
-                    style={{
-                      padding: 14,
-                      display: "flex",
-                      justifyContent: "space-between",
-                      gap: 12,
-                      alignItems: "center",
-                      flexWrap: "wrap",
-                    }}
-                  >
-                    <div
-                      style={{ display: "flex", gap: 10, alignItems: "center", flexWrap: "wrap" }}
-                    >
-                      <span style={{ fontWeight: 700, fontVariantNumeric: "tabular-nums" }}>
-                        {formatDailyNumber(order.dailyNumber)}
-                      </span>
-                      <span className={`stamp stamp-${order.status}`}>
-                        {statusLabel(order.status)}
-                      </span>
-                      <span style={{ color: "var(--ink-muted)", fontSize: 14 }}>
-                        {order.tableName
-                          ? order.tableName
-                          : order.origin === "balcao"
-                            ? "Balcão"
-                            : "Retirada"}
-                        {order.customerName ? ` · ${order.customerName}` : ""}
-                      </span>
+            <section className="mt-8">
+              <h2 className="font-display text-2xl mb-4">Entregues e cancelados</h2>
+              <div className="grid gap-3 md:grid-cols-2 lg:grid-cols-3">
+                {delivered.map((o) => (
+                  <div key={o.id} className="plate p-4 flex items-center justify-between gap-3">
+                    <div>
+                      <p className="font-display font-extrabold text-lg tabular-nums">
+                        {formatDailyNumber(o.dailyNumber)} ·{" "}
+                        {o.tableName || o.customerName || "Pedido"}
+                      </p>
+                      <p className="text-xs font-bold text-[var(--ink-muted)]">
+                        {statusLabel(o.status)}
+                        {o.cancelReason ? ` — ${o.cancelReason}` : ""}
+                      </p>
                     </div>
-                    <span style={{ fontWeight: 600, fontVariantNumeric: "tabular-nums" }}>
-                      {formatBRL(order.totalCents)}
-                    </span>
+                    <span className="font-extrabold tabular-nums">{formatBRL(o.totalCents)}</span>
                   </div>
                 ))}
               </div>
@@ -342,211 +238,38 @@ export function OrdersPage() {
       )}
 
       <Modal
-        open={!!cancelTarget}
+        open={Boolean(cancelTarget)}
         title="Cancelar pedido"
         tone="danger"
-        onClose={() => {
-          if (busyId === null) {
-            setCancelTarget(null);
-            setCancelReason("");
-          }
-        }}
+        onClose={() => setCancelTarget(null)}
         actions={
           <>
-            <button
-              className="btn btn-secondary"
-              onClick={() => {
-                setCancelTarget(null);
-                setCancelReason("");
-              }}
-              disabled={busyId !== null}
-            >
+            <Button variant="ghost" onClick={() => setCancelTarget(null)}>
               Voltar
-            </button>
-            <button
-              className="btn btn-primary"
-              style={{ background: "var(--danger)", borderColor: "var(--danger)" }}
+            </Button>
+            <Button
+              variant="danger"
+              loading={busyId === cancelTarget?.id}
               onClick={() => void confirmCancel()}
-              disabled={busyId !== null}
             >
               Cancelar pedido
-            </button>
+            </Button>
           </>
         }
       >
-        <p style={{ marginBottom: 14 }}>
-          O pedido {cancelTarget ? formatDailyNumber(cancelTarget.dailyNumber) : ""} será marcado
-          como cancelado.
+        <p className="text-sm text-[var(--ink-muted)] mb-4">
+          O cliente verá o cancelamento na tela de acompanhamento.
         </p>
-        <div className="field">
-          <label className="field-label" htmlFor="cancelReason">
-            Motivo do cancelamento
-          </label>
-          <input
-            className="input"
-            id="cancelReason"
+        <Field id="cancel-reason" label="Motivo do cancelamento">
+          <Input
+            id="cancel-reason"
             value={cancelReason}
             onChange={(e) => setCancelReason(e.target.value)}
-            maxLength={200}
-            placeholder="Ex.: cliente desistiu"
+            placeholder="Ex.: item em falta ou cliente desistiu"
+            maxLength={140}
           />
-        </div>
+        </Field>
       </Modal>
     </div>
-  );
-}
-
-function OrderCard({
-  order,
-  busy,
-  onMove,
-  onCancel,
-}: {
-  order: Order;
-  busy: boolean;
-  onMove: (o: Order, s: OrderStatus) => void;
-  onCancel: (o: Order) => void;
-}) {
-  const origin = order.tableName
-    ? order.tableName
-    : order.origin === "balcao"
-      ? "Balcão"
-      : "Retirada";
-  return (
-    <article className="card" style={{ padding: 16 }}>
-      <div
-        style={{
-          display: "flex",
-          justifyContent: "space-between",
-          gap: 8,
-          alignItems: "flex-start",
-          marginBottom: 10,
-        }}
-      >
-        <div>
-          <p
-            style={{
-              fontFamily: "var(--font-display)",
-              fontSize: 28,
-              lineHeight: 1,
-              color: "var(--ink)",
-            }}
-          >
-            {formatDailyNumber(order.dailyNumber)}
-          </p>
-          <p style={{ color: "var(--ink-muted)", fontSize: 13, marginTop: 4 }}>
-            {origin}
-            {order.customerName ? ` · ${order.customerName}` : ""}
-          </p>
-        </div>
-        <div style={{ textAlign: "right" }}>
-          <span className={`stamp stamp-${order.status}`}>{statusLabel(order.status)}</span>
-          <p
-            style={{
-              color: "var(--ink-muted)",
-              fontSize: 12,
-              marginTop: 6,
-              fontVariantNumeric: "tabular-nums",
-            }}
-          >
-            {formatTimeAgo(order.createdAt)}
-          </p>
-        </div>
-      </div>
-      <div
-        style={{
-          borderTop: "1px dashed var(--line-strong)",
-          paddingTop: 10,
-          display: "grid",
-          gap: 8,
-        }}
-      >
-        {order.items.map((item, idx) => (
-          <div key={idx}>
-            <p style={{ fontSize: 15, color: "var(--ink)" }}>
-              <span style={{ fontWeight: 700, fontVariantNumeric: "tabular-nums" }}>
-                {item.quantity}x
-              </span>{" "}
-              {item.name}
-            </p>
-            {item.options.length > 0 && (
-              <p style={{ fontSize: 13, color: "var(--ink-muted)", marginTop: 2 }}>
-                {item.options.map((o) => o.optionName).join(", ")}
-              </p>
-            )}
-            {item.note && (
-              <p style={{ fontSize: 13, color: "#8A5A10", marginTop: 2 }}>Obs.: {item.note}</p>
-            )}
-          </div>
-        ))}
-      </div>
-      {order.note && (
-        <p
-          style={{
-            marginTop: 10,
-            fontSize: 13,
-            color: "var(--ink-muted)",
-            background: "var(--paper-warm)",
-            padding: "8px 10px",
-            borderRadius: 8,
-          }}
-        >
-          Obs. do pedido: {order.note}
-        </p>
-      )}
-      <div
-        style={{
-          display: "flex",
-          justifyContent: "space-between",
-          alignItems: "center",
-          gap: 10,
-          marginTop: 12,
-          paddingTop: 10,
-          borderTop: "1px solid var(--line)",
-        }}
-      >
-        <span style={{ fontWeight: 700, fontVariantNumeric: "tabular-nums" }}>
-          {formatBRL(order.totalCents)}
-        </span>
-        <div style={{ display: "flex", gap: 8, flexWrap: "wrap", justifyContent: "flex-end" }}>
-          {order.status === "novo" && (
-            <button
-              className="btn btn-primary btn-sm"
-              disabled={busy}
-              onClick={() => onMove(order, "preparando")}
-            >
-              Preparar
-            </button>
-          )}
-          {order.status === "preparando" && (
-            <button
-              className="btn btn-primary btn-sm"
-              disabled={busy}
-              onClick={() => onMove(order, "pronto")}
-            >
-              Marcar pronto
-            </button>
-          )}
-          {order.status === "pronto" && (
-            <button
-              className="btn btn-primary btn-sm"
-              disabled={busy}
-              onClick={() => onMove(order, "entregue")}
-            >
-              Entregar
-            </button>
-          )}
-          {order.status !== "cancelado" && order.status !== "entregue" && (
-            <button
-              className="btn btn-ghost btn-sm"
-              disabled={busy}
-              onClick={() => onCancel(order)}
-            >
-              Cancelar
-            </button>
-          )}
-        </div>
-      </div>
-    </article>
   );
 }

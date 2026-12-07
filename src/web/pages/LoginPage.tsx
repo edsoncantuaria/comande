@@ -3,6 +3,8 @@ import { Link, useLocation, useNavigate } from "react-router-dom";
 import { AuthShell } from "../components/AuthShell";
 import { api, ApiError } from "../lib/api";
 import { useAuth } from "../lib/auth";
+import { Button } from "../ui/Button";
+import { Field, Input } from "../ui/Field";
 
 export function LoginPage() {
   const { refresh } = useAuth();
@@ -36,24 +38,23 @@ export function LoginPage() {
       footer={
         <p>
           Não tem conta?{" "}
-          <Link to="/criar-conta" style={{ color: "var(--terra-text)", fontWeight: 600 }}>
+          <Link to="/criar-conta" className="font-extrabold text-[var(--teal)] underline">
             Criar conta
           </Link>
         </p>
       }
     >
-      <form onSubmit={onSubmit} style={{ display: "grid", gap: 16 }}>
+      <form onSubmit={onSubmit} className="grid gap-4">
         {error && (
-          <div className="notice notice-error" role="alert">
+          <div
+            role="alert"
+            className="p-3.5 rounded-xl bg-[var(--guava-soft)] text-[var(--guava-deep)] font-bold text-sm"
+          >
             {error}
           </div>
         )}
-        <div className="field">
-          <label className="field-label" htmlFor="email">
-            E-mail
-          </label>
-          <input
-            className="input"
+        <Field id="email" label="E-mail">
+          <Input
             id="email"
             name="email"
             type="email"
@@ -62,28 +63,20 @@ export function LoginPage() {
             value={email}
             onChange={(e) => setEmail(e.target.value)}
           />
-        </div>
+        </Field>
         <div className="field">
-          <div
-            style={{
-              display: "flex",
-              justifyContent: "space-between",
-              gap: 12,
-              alignItems: "baseline",
-            }}
-          >
-            <label className="field-label" htmlFor="password">
+          <div className="flex items-baseline justify-between gap-3">
+            <label className="field__label" htmlFor="password">
               Senha
             </label>
             <Link
               to="/esqueci-senha"
-              style={{ fontSize: 14, color: "var(--terra-text)", fontWeight: 600 }}
+              className="text-sm font-extrabold text-[var(--teal)] underline"
             >
               Esqueci a senha
             </Link>
           </div>
-          <input
-            className="input"
+          <Input
             id="password"
             name="password"
             type="password"
@@ -93,9 +86,9 @@ export function LoginPage() {
             onChange={(e) => setPassword(e.target.value)}
           />
         </div>
-        <button className="btn btn-primary btn-block" type="submit" disabled={loading}>
+        <Button type="submit" fullWidth loading={loading}>
           {loading ? "Entrando…" : "Entrar"}
-        </button>
+        </Button>
       </form>
     </AuthShell>
   );

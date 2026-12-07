@@ -1,0 +1,283 @@
+/* Cardápio Público do Cliente & Acompanhamento de Pedido */
+.menu-page {
+  min-height: 100dvh;
+  background: var(--bg-tile);
+  padding-bottom: 104px;
+}
+
+@media (min-width: 900px) {
+  .menu-page {
+    padding-bottom: 48px;
+  }
+}
+
+.menu-hero {
+  background: var(--teal);
+  color: #ffffff;
+  padding: 22px 0 24px;
+}
+
+.menu-hero__inner {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+
+.menu-hero__title {
+  font-size: clamp(1.75rem, 3.8vw, 2.5rem);
+  margin: 4px 0;
+  color: #ffffff;
+}
+
+.menu-hero__meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  font-size: var(--text-sm);
+  color: var(--teal-soft);
+}
+
+.menu-closed-banner {
+  background: var(--guava-soft);
+  border-bottom: 2px solid var(--guava);
+  color: var(--guava-deep);
+  padding: 12px 20px;
+  font-weight: 800;
+  text-align: center;
+}
+
+/* Barra sticky de categorias (chips-toldo) */
+.menu-cats-bar {
+  position: sticky;
+  top: 0;
+  z-index: 30;
+  background: rgba(241, 248, 247, 0.95);
+  backdrop-filter: blur(8px);
+  border-bottom: 1.5px solid rgba(11, 97, 102, 0.14);
+  padding: 12px 0;
+}
+
+.menu-cats-scroll {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  overflow-x: auto;
+  scrollbar-width: none;
+  padding-bottom: 4px;
+}
+
+.menu-cats-scroll::-webkit-scrollbar {
+  display: none;
+}
+
+/* Layout 2 colunas no desktop (>= 900px) */
+.menu-layout {
+  display: grid;
+  gap: 28px;
+  padding-top: 24px;
+}
+
+@media (min-width: 900px) {
+  .menu-layout {
+    grid-template-columns: minmax(0, 1fr) 330px;
+    align-items: start;
+  }
+}
+
+.menu-cat-section {
+  scroll-margin-top: 86px;
+}
+
+.menu-cat-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 14px;
+}
+
+.menu-cat-head h2 {
+  font-size: 1.65rem;
+  margin: 0;
+}
+
+.menu-items-grid {
+  display: grid;
+  gap: 16px;
+}
+
+@media (min-width: 640px) {
+  .menu-items-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+.menu-card {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 14px;
+  padding: 18px;
+  background: var(--surface);
+  border-radius: var(--radius-arc-md);
+  box-shadow: var(--shadow-ceramic);
+  border: 1px solid rgba(11, 97, 102, 0.12);
+  transition:
+    transform var(--dur-fast) var(--ease-out),
+    box-shadow var(--dur-fast) var(--ease-out);
+}
+
+.menu-card:hover {
+  transform: translateY(-2px);
+  box-shadow: var(--shadow-ceramic-hover);
+}
+
+.menu-card__top {
+  display: flex;
+  gap: 14px;
+  justify-content: space-between;
+  cursor: pointer;
+}
+
+.menu-card__photo {
+  width: 84px;
+  height: 84px;
+  border-radius: 16px 8px 16px 8px;
+  object-fit: cover;
+  flex-shrink: 0;
+  background: var(--bg-tile-alt);
+}
+
+.menu-card__title {
+  font-size: 1.2rem;
+  margin: 0 0 6px;
+  color: var(--ink);
+}
+
+.menu-card__desc {
+  font-size: 0.92rem;
+  color: var(--ink-muted);
+  margin-bottom: 8px;
+}
+
+.menu-card__foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+/* Painel lateral da sacola no desktop (destaque com contorno escuro) */
+.bag-aside {
+  display: none;
+}
+
+@media (min-width: 900px) {
+  .bag-aside {
+    display: block;
+    position: sticky;
+    top: 92px;
+    background: var(--teal);
+    color: #ffffff;
+    border-radius: var(--radius-arc-md);
+    border: 2.5px solid var(--teal-deep);
+    box-shadow: var(--shadow-plate);
+    overflow: hidden;
+  }
+}
+
+.bag-aside__stripe {
+  height: 10px;
+  background: repeating-linear-gradient(-45deg, var(--tangerine) 0 12px, var(--butter) 12px 24px);
+}
+
+.bag-aside__body {
+  padding: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.bag-aside__count {
+  min-width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background: var(--butter);
+  color: var(--ink);
+  font-family: var(--font-display);
+  font-weight: 900;
+  font-size: 1.15rem;
+  display: grid;
+  place-items: center;
+}
+
+.bag-aside__list {
+  border-top: 1.5px dashed rgba(205, 232, 230, 0.35);
+  border-bottom: 1.5px dashed rgba(205, 232, 230, 0.35);
+  padding: 12px 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  font-size: var(--text-sm);
+}
+
+/* Barra fixa inferior da sacola no mobile (< 900px) */
+.bag-mobile-bar {
+  position: fixed;
+  left: 12px;
+  right: 12px;
+  bottom: 12px;
+  z-index: 40;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 14px;
+  background: var(--teal);
+  color: #ffffff;
+  border-radius: 22px;
+  border: 2.5px solid var(--teal-deep);
+  box-shadow: 0 8px 24px rgba(6, 56, 59, 0.32);
+}
+
+@media (min-width: 900px) {
+  .bag-mobile-bar {
+    display: none;
+  }
+}
+
+/* Acompanhamento de pedido */
+.track-steps {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
+  position: relative;
+}
+
+.track-step {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 8px;
+  padding: 14px 10px;
+  border-radius: var(--radius-arc-sm);
+  background: var(--bg-tile);
+  border: 1.5px solid var(--border-soft);
+  transition:
+    background-color var(--dur-base) var(--ease-out),
+    border-color var(--dur-base) var(--ease-out);
+}
+
+.track-step--done {
+  background: var(--teal-soft);
+  border-color: var(--teal);
+}
+
+.track-step--active {
+  background: var(--butter-soft);
+  border-color: var(--butter-deep);
+  box-shadow: 0 4px 0 var(--butter-deep);
+}

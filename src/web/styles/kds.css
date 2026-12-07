@@ -1,0 +1,211 @@
+/* Cozinha KDS — Tema Escuro "Azulejo da Noite" */
+.kds-shell {
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  background-color: var(--night-bg);
+  background-image: var(--pattern-noite);
+  background-size: 64px 64px;
+  color: var(--night-ink);
+}
+
+.kds-rail {
+  background: #041316;
+  border-color: var(--night-border);
+}
+
+.kds-rail .rail__link {
+  color: var(--night-muted);
+}
+
+.kds-rail .rail__link.is-active {
+  background: var(--tangerine);
+  color: var(--ink);
+  box-shadow: 0 3px 0 var(--tangerine-deep);
+}
+
+.kds-main {
+  flex: 1;
+  min-width: 0;
+  padding: 18px 16px 86px;
+}
+
+@media (min-width: 900px) {
+  .kds-shell {
+    flex-direction: row;
+  }
+
+  .kds-main {
+    padding: 22px 28px 36px;
+  }
+}
+
+.kds-topbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  padding: 16px 20px;
+  margin-bottom: 20px;
+  border-radius: var(--radius-arc-md);
+  background: var(--night-surface);
+  border: 1.5px solid var(--night-border);
+  box-shadow: var(--shadow-plate-night);
+}
+
+.kds-clock {
+  font-family: var(--font-display);
+  font-weight: 900;
+  font-size: 1.65rem;
+  color: var(--butter);
+  background: #051619;
+  padding: 6px 14px;
+  border-radius: 12px;
+  border: 1.5px solid var(--night-border);
+}
+
+.kds-sound-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 8px 16px;
+  border-radius: var(--radius-pill);
+  background: var(--night-surface-2);
+  color: var(--night-ink);
+  border: 1.5px solid var(--night-border);
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.kds-sound-btn[aria-pressed="true"] {
+  background: var(--butter);
+  color: var(--ink);
+  border-color: var(--butter-deep);
+}
+
+.kds-columns {
+  display: grid;
+  gap: 18px;
+}
+
+@media (min-width: 980px) {
+  .kds-columns {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    align-items: start;
+  }
+}
+
+.kds-col-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 12px 16px;
+  margin-bottom: 14px;
+  border-radius: 14px;
+  background: var(--night-surface);
+  border: 1px solid var(--night-border);
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: 1.15rem;
+}
+
+.kds-ticket {
+  border-radius: var(--radius-arc-md);
+  background: var(--night-surface);
+  border: 1.5px solid var(--night-border);
+  border-top-width: 6px;
+  box-shadow: var(--shadow-plate-night);
+  overflow: hidden;
+  transition:
+    border-color 360ms var(--ease-out),
+    background-color 360ms var(--ease-out);
+}
+
+.kds-ticket--ok {
+  border-top-color: var(--night-ok);
+}
+
+.kds-ticket--warn {
+  border-top-color: var(--night-warn);
+}
+
+.kds-ticket--late {
+  border-top-color: var(--night-late);
+}
+
+.kds-ticket__head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 16px 18px 12px;
+  transition: background-color 360ms var(--ease-out);
+}
+
+.kds-ticket--ok .kds-ticket__head {
+  background: rgba(70, 224, 208, 0.1);
+}
+
+.kds-ticket--warn .kds-ticket__head {
+  background: rgba(255, 214, 89, 0.14);
+}
+
+.kds-ticket--late .kds-ticket__head {
+  background: rgba(255, 122, 146, 0.16);
+}
+
+.kds-ticket__table {
+  font-family: var(--font-display);
+  font-size: 1.85rem;
+  font-weight: 900;
+  margin: 0;
+  color: var(--night-ink);
+}
+
+.kds-urgency-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 12px;
+  border-radius: var(--radius-pill);
+  font-weight: 800;
+  font-size: 0.85rem;
+}
+
+.kds-urgency-pill--ok {
+  background: var(--night-ok);
+  color: #052024;
+}
+
+.kds-urgency-pill--warn {
+  background: var(--night-warn);
+  color: #072b2e;
+}
+
+.kds-urgency-pill--late {
+  background: var(--night-late);
+  color: #2b0610;
+}
+
+.kds-ticket__body {
+  padding: 14px 18px 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.kds-item-row {
+  display: flex;
+  gap: 10px;
+  align-items: baseline;
+  font-size: 1.08rem;
+}
+
+.kds-item-qty {
+  font-family: var(--font-display);
+  font-weight: 900;
+  color: var(--butter);
+  min-width: 28px;
+}

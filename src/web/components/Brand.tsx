@@ -11,61 +11,54 @@ export function BrandMark({
   tone?: "dark" | "light";
   size?: number;
 }) {
-  const ink = tone === "dark" ? "#1F1713" : "#F4EDE4";
-  const paper = tone === "dark" ? "#FAF6F0" : "#211C17";
-  const terra = "#D95D24";
+  const fill = tone === "dark" ? "#0B6166" : "#0D2D33";
+  const stroke = tone === "dark" ? "#06383B" : "#46E0D0";
+  const dash = tone === "dark" ? "#2D8B90" : "#1E5962";
   return (
     <svg
       width={size}
       height={size}
-      viewBox="0 0 64 64"
+      viewBox="0 0 48 48"
       fill="none"
       xmlns="http://www.w3.org/2000/svg"
       aria-hidden="true"
     >
-      <path d="M14 10H42L52 20V54H14V10Z" fill={paper} stroke={ink} strokeWidth="2.2" />
-      <path d="M42 10V20H52" fill={terra} fillOpacity="0.18" stroke={ink} strokeWidth="2.2" />
-      <path d="M14 28H8" stroke={ink} strokeWidth="2.2" strokeLinecap="round" />
-      <path d="M14 36H10" stroke={ink} strokeWidth="2.2" strokeLinecap="round" />
-      <path d="M14 44H8" stroke={ink} strokeWidth="2.2" strokeLinecap="round" />
       <path
-        d="M26 40C21.5817 40 18 36.4183 18 32C18 27.5817 21.5817 24 26 24C28.5 24 30.7 25.1 32.2 26.8"
-        stroke={terra}
-        strokeWidth="3"
-        strokeLinecap="round"
+        d="M3 24C3 12.402 12.402 3 24 3H41C43.209 3 45 4.791 45 7V41C45 43.209 43.209 45 41 45H7C4.791 45 3 43.209 3 41V24Z"
+        fill={fill}
+        stroke={stroke}
+        strokeWidth="2.5"
       />
       <path
-        d="M29 33L33 37L42 27"
-        stroke={ink}
-        strokeWidth="2.8"
-        strokeLinecap="round"
-        strokeLinejoin="round"
+        d="M7.5 24C7.5 14.887 14.887 7.5 24 7.5H40.5V40.5H7.5V24Z"
+        stroke={dash}
+        strokeWidth="1.5"
+        strokeDasharray="2 3"
       />
+      <path
+        d="M32.5 16.5C30.4 14.3 27.4 13 24 13C17.4 13 12.5 17.8 12.5 24C12.5 30.2 17.4 35 24 35C27.5 35 30.6 33.5 32.7 31.2"
+        stroke="#F1F8F7"
+        strokeWidth="5.2"
+        strokeLinecap="round"
+      />
+      <circle cx="29.5" cy="24" r="4.5" fill="#FF7A1A" stroke="#06383B" strokeWidth="2" />
+      <circle cx="28.3" cy="22.8" r="1.2" fill="#FFD659" />
     </svg>
   );
 }
 
 export function Brand({ tone = "dark", size = 40, showWordmark = true }: BrandProps) {
-  const color = tone === "dark" ? "var(--ink)" : "#F4EDE4";
+  const color = tone === "dark" ? "var(--ink)" : "#F2FAF9";
   return (
-    <span
-      style={{
-        display: "inline-flex",
-        alignItems: "center",
-        gap: 10,
-        textDecoration: "none",
-        color,
-      }}
-    >
+    <span className="inline-flex items-center gap-2.5 no-underline" style={{ color }}>
       <BrandMark tone={tone} size={size} />
       {showWordmark && (
         <span
+          className="font-display"
           style={{
-            fontFamily: "var(--font-display)",
-            fontSize: Math.max(22, size * 0.62),
+            fontSize: Math.max(21, size * 0.56),
             lineHeight: 1,
-            fontWeight: 600,
-            letterSpacing: "-0.01em",
+            fontWeight: 900,
           }}
         >
           Comandê

@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 64 64" fill="none">
+  <rect width="64" height="64" fill="#0B6166"/>
+  <!-- Cantos em quarto de círculo que se unem na repetição -->
+  <path d="M0 0H18A18 18 0 0 1 0 18Z" fill="#D5ECEB"/>
+  <path d="M64 0V18A18 18 0 0 1 46 0Z" fill="#D5ECEB"/>
+  <path d="M0 64V46A18 18 0 0 1 18 64Z" fill="#D5ECEB"/>
+  <path d="M64 64H46A18 18 0 0 1 64 46Z" fill="#D5ECEB"/>
+  <!-- Arcos internos nos cantos -->
+  <path d="M0 11A11 11 0 0 0 11 0" stroke="#0B6166" stroke-width="2"/>
+  <path d="M53 0A11 11 0 0 0 64 11" stroke="#0B6166" stroke-width="2"/>
+  <path d="M11 64A11 11 0 0 0 0 53" stroke="#0B6166" stroke-width="2"/>
+  <path d="M64 53A11 11 0 0 0 53 64" stroke="#0B6166" stroke-width="2"/>
+  <!-- Rosácea central de 4 pétalas -->
+  <path d="M32 8C36 20 44 28 56 32C44 36 36 44 32 56C28 44 20 36 8 32C20 28 28 20 32 8Z" fill="#F3F8F7"/>
+  <!-- Losango manteiga interno -->
+  <path d="M32 21L43 32L32 43L21 32Z" fill="#FFD659"/>
+  <!-- Miolo tangerina -->
+  <circle cx="32" cy="32" r="4.5" fill="#FF7A1A"/>
+  <!-- Rejunte sutil do azulejo -->
+  <rect x="0.5" y="0.5" width="63" height="63" stroke="#074347" stroke-opacity="0.45"/>
+</svg>

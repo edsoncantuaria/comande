@@ -3,6 +3,8 @@ import { useNavigate } from "react-router-dom";
 import { AuthShell } from "../components/AuthShell";
 import { api, ApiError } from "../lib/api";
 import { useAuth } from "../lib/auth";
+import { Button } from "../ui/Button";
+import { Field, Input } from "../ui/Field";
 
 function suggestSlug(name: string): string {
   return name
@@ -73,31 +75,32 @@ export function OnboardingPage() {
       title="Prepare sua casa"
       subtitle="Só o essencial para começar. O cardápio e os detalhes ficam a um passo."
     >
-      <form onSubmit={onSubmit} style={{ display: "grid", gap: 16 }}>
+      <form onSubmit={onSubmit} className="grid gap-4">
         {error && (
-          <div className="notice notice-error" role="alert">
+          <div
+            role="alert"
+            className="p-3.5 rounded-xl bg-[var(--guava-soft)] text-[var(--guava-deep)] font-bold text-sm"
+          >
             {error}
           </div>
         )}
-        <div className="field">
-          <label className="field-label" htmlFor="name">
-            Nome da casa
-          </label>
-          <input
-            className="input"
+
+        <Field id="name" label="Nome da casa">
+          <Input
             id="name"
             required
             maxLength={80}
             value={name}
             onChange={(e) => onNameChange(e.target.value)}
           />
-        </div>
-        <div className="field">
-          <label className="field-label" htmlFor="slug">
-            Endereço do cardápio
-          </label>
-          <input
-            className="input"
+        </Field>
+
+        <Field
+          id="slug"
+          label="Endereço do cardápio"
+          hint={`Seus clientes vão acessar por /c/${slug || "sua-casa"}`}
+        >
+          <Input
             id="slug"
             required
             maxLength={48}
@@ -107,41 +110,34 @@ export function OnboardingPage() {
               setSlug(suggestSlug(e.target.value));
             }}
           />
-          <p className="field-hint">Seus clientes vão acessar por /c/{slug || "sua-casa"}</p>
-        </div>
-        <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 12 }}>
-          <div className="field">
-            <label className="field-label" htmlFor="city">
-              Cidade
-            </label>
-            <input
-              className="input"
+        </Field>
+
+        <div className="grid gap-3 sm:grid-cols-2">
+          <Field id="city" label="Cidade">
+            <Input
               id="city"
               maxLength={80}
               value={city}
               onChange={(e) => setCity(e.target.value)}
             />
-          </div>
-          <div className="field">
-            <label className="field-label" htmlFor="whatsapp">
-              WhatsApp (opcional)
-            </label>
-            <input
-              className="input"
+          </Field>
+          <Field id="whatsapp" label="WhatsApp (opcional)">
+            <Input
               id="whatsapp"
               maxLength={30}
               value={whatsapp}
               onChange={(e) => setWhatsapp(e.target.value)}
               placeholder="11999990000"
             />
-          </div>
+          </Field>
         </div>
-        <div className="field">
-          <label className="field-label" htmlFor="tableCount">
-            Quantas mesas?
-          </label>
-          <input
-            className="input"
+
+        <Field
+          id="tableCount"
+          label="Quantas mesas?"
+          hint="Você pode ajustar depois. Use 0 se quiser começar só pelo balcão."
+        >
+          <Input
             id="tableCount"
             type="number"
             min={0}
@@ -149,58 +145,42 @@ export function OnboardingPage() {
             value={tableCount}
             onChange={(e) => setTableCount(Number(e.target.value))}
           />
-          <p className="field-hint">
-            Você pode ajustar depois. Use 0 se quiser começar só pelo balcão.
-          </p>
-        </div>
+        </Field>
 
-        <div
-          style={{
-            padding: 16,
-            background: "var(--paper-warm)",
-            borderRadius: 12,
-            border: "1px solid var(--line)",
-          }}
-        >
-          <label style={{ display: "flex", gap: 12, alignItems: "flex-start", cursor: "pointer" }}>
+        <div className="p-4 rounded-2xl bg-[var(--bg-tile)] border border-[var(--border-soft)] grid gap-3">
+          <label className="flex items-start gap-3 cursor-pointer">
             <input
               type="checkbox"
               checked={loadExampleMenu}
               onChange={(e) => setLoadExampleMenu(e.target.checked)}
-              style={{ marginTop: 4, width: 18, height: 18, accentColor: "var(--terra)" }}
+              className="mt-1 w-5 h-5 accent-[var(--teal)]"
             />
             <span>
-              <span style={{ display: "block", fontWeight: 600, color: "var(--ink)" }}>
+              <span className="block font-extrabold text-sm text-[var(--ink)]">
                 Carregar cardápio de exemplo
               </span>
-              <span
-                style={{ display: "block", fontSize: 14, color: "var(--ink-muted)", marginTop: 4 }}
-              >
+              <span className="block text-xs text-[var(--ink-muted)] mt-0.5">
                 Categorias e itens fictícios para você ver tudo funcionando. Você pode editar ou
                 apagar depois.
               </span>
             </span>
           </label>
           {!loadExampleMenu && (
-            <div className="field" style={{ marginTop: 14 }}>
-              <label className="field-label" htmlFor="firstCategory">
-                Nome da primeira categoria
-              </label>
-              <input
-                className="input"
+            <Field id="firstCategory" label="Nome da primeira categoria">
+              <Input
                 id="firstCategory"
                 maxLength={60}
                 value={firstCategory}
                 onChange={(e) => setFirstCategory(e.target.value)}
                 placeholder="Ex.: Lanches"
               />
-            </div>
+            </Field>
           )}
         </div>
 
-        <button className="btn btn-primary btn-block" type="submit" disabled={loading}>
+        <Button type="submit" fullWidth loading={loading}>
           {loading ? "Salvando…" : "Abrir meu painel"}
-        </button>
+        </Button>
       </form>
     </AuthShell>
   );

@@ -27,8 +27,15 @@ No código, use os helpers de `src/server/lib/errors.ts` (`badRequest`, `unautho
 
 ## Código
 
-- Um assunto por arquivo de rota/plugin; rotas pequenas e legíveis.
-- Nenhum arquivo de produção acima de ~300 linhas; ao crescer, extraia por assunto.
+- Um assunto por arquivo de rota/plugin/componente; arquivos de produção <= 300 linhas e componentes de UI <= 200 linhas.
 - Nomes descritivos; funções curtas; sem duplicação evidente.
 - Não silencie erros. Mensagens ao usuário sempre úteis.
 - Tipos explícitos nas bordas (entrada da API, retorno, banco); evite `any`.
+
+## Front-end ("Azulejo & Feira")
+
+- Tokens em `src/web/styles/tokens.css`, animações em `src/web/styles/motion.css` e hooks em `src/web/lib/motion.ts`.
+- Componentes reutilizáveis centralizados em `src/web/ui/` (`Button`, `Field`, `PriceTag`, `Skeleton`, `EmptyState`, `StatusBadge`, `RailNav`, `Icons`).
+- Fontes self-hosted (`@fontsource-variable/fraunces` + `@fontsource/nunito`) sem CDN nem bibliotecas pesadas de UI/animação.
+- Toda animação respeita `prefers-reduced-motion: reduce` e anima apenas `transform`/`opacity`.
+- Impressão de QRs usa `@media print` limpo para folha A4 (`.no-print`, `.print-grid`, `.print-card`).

@@ -1,9 +1,14 @@
 import { FormEvent, useCallback, useEffect, useState } from "react";
 import { Link } from "react-router-dom";
-import { api, ApiError } from "../lib/api";
 import { Modal } from "../components/Modal";
 import { useToast } from "../components/Toast";
+import { api, ApiError } from "../lib/api";
 import { useAuth } from "../lib/auth";
+import { Button } from "../ui/Button";
+import { EmptyState } from "../ui/EmptyState";
+import { Field, Input } from "../ui/Field";
+import { IconArrowRight, IconPlus, IconPrinter } from "../ui/Icons";
+import { CardSkeletonList } from "../ui/Skeleton";
 
 interface Table {
   id: number;
@@ -74,195 +79,127 @@ export function TablesPage() {
 
   return (
     <div>
-      <div
-        style={{
-          display: "flex",
-          justifyContent: "space-between",
-          gap: 16,
-          alignItems: "flex-start",
-          marginBottom: 20,
-          flexWrap: "wrap",
-        }}
-      >
+      <header className="page-head">
         <div>
-          <p
-            style={{
-              color: "var(--terra-text)",
-              fontWeight: 700,
-              fontSize: 13,
-              letterSpacing: "0.06em",
-              textTransform: "uppercase",
-              marginBottom: 6,
-            }}
-          >
-            Salão
-          </p>
-          <h1
-            className="font-display"
-            style={{ fontSize: 40, lineHeight: 1.1, color: "var(--ink)" }}
-          >
-            Mesas e QR
-          </h1>
-          <p style={{ color: "var(--ink-muted)", marginTop: 8 }}>
+          <span className="pill-kicker pill-kicker--butter">Salão</span>
+          <h1 className="page-head__title">Mesas e QR</h1>
+          <p className="text-sm text-[var(--ink-muted)]">
             Cada mesa tem um código próprio. Imprima e coloque no salão.
           </p>
         </div>
-        <div style={{ display: "flex", gap: 10, flexWrap: "wrap" }}>
+        <div className="flex flex-wrap gap-3">
           {establishment && (
             <a
-              className="btn btn-secondary btn-sm"
+              className="btn btn--teal btn--sm"
               href={`/c/${encodeURIComponent(establishment.slug)}`}
               target="_blank"
               rel="noreferrer"
             >
               Abrir cardápio geral
+              <IconArrowRight size={16} />
             </a>
           )}
-          <Link className="btn btn-primary btn-sm" to="/painel/mesas/imprimir">
+          <Link className="btn btn--primary btn--sm" to="/painel/mesas/imprimir">
+            <IconPrinter size={16} />
             Imprimir QRs
           </Link>
         </div>
-      </div>
+      </header>
 
       {error && (
-        <div className="notice notice-error" role="alert" style={{ marginBottom: 16 }}>
+        <div
+          role="alert"
+          className="mb-4 p-4 rounded-2xl bg-[var(--guava-soft)] text-[var(--guava-deep)] font-bold text-sm"
+        >
           {error}
         </div>
       )}
 
-      <div className="card" style={{ padding: 18, marginBottom: 18 }}>
-        <form
-          onSubmit={create}
-          style={{ display: "flex", gap: 12, alignItems: "end", flexWrap: "wrap" }}
-        >
-          <div className="field" style={{ flex: "1 1 220px" }}>
-            <label className="field-label" htmlFor="tableName">
-              Nova mesa
-            </label>
-            <input
-              className="input"
-              id="tableName"
-              value={name}
-              onChange={(e) => setName(e.target.value)}
-              placeholder="Ex.: Mesa 09"
-              required
-              maxLength={40}
-            />
+      <div className="plate plate--accent p-5 mb-6">
+        <form onSubmit={create} className="flex flex-wrap items-end gap-3">
+          <div className="flex-1 min-w-[220px]">
+            <Field id="tableName" label="Nova mesa">
+              <Input
+                id="tableName"
+                value={name}
+                onChange={(e) => setName(e.target.value)}
+                placeholder="Ex.: Mesa 09"
+                required
+                maxLength={40}
+              />
+            </Field>
           </div>
-          <button className="btn btn-primary" type="submit">
+          <Button type="submit">
+            <IconPlus size={18} />
             Adicionar mesa
-          </button>
+          </Button>
         </form>
       </div>
 
       {loading ? (
-        <p style={{ color: "var(--ink-muted)" }}>Carregando mesas…</p>
+        <CardSkeletonList count={3} />
+      ) : tables.length === 0 ? (
+        <EmptyState
+          title="Nenhuma mesa cadastrada"
+          description="Crie a primeira mesa acima para gerar o QR do salão ou do balcão."
+        />
       ) : (
-        <div
-          style={{
-            display: "grid",
-            gridTemplateColumns: "repeat(auto-fill, minmax(260px, 1fr))",
-            gap: 16,
-          }}
-        >
+        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {tables.map((table) => (
-            <article key={table.id} className="card" style={{ padding: 18 }}>
-              <div
-                style={{
-                  display: "flex",
-                  justifyContent: "space-between",
-                  gap: 12,
-                  alignItems: "flex-start",
-                }}
-              >
-                <div>
-                  <h2 style={{ fontSize: 20, fontWeight: 700, color: "var(--ink)" }}>
-                    {table.name}
-                  </h2>
-                  <p
-                    style={{
-                      fontSize: 13,
-                      color: "var(--ink-muted)",
-                      marginTop: 4,
-                      wordBreak: "break-all",
-                    }}
-                  >
-                    {table.url}
-                  </p>
-                </div>
+            <article key={table.id} className="plate p-5 grid gap-4">
+              <div>
+                <h2 className="font-display text-xl text-[var(--ink)]">{table.name}</h2>
+                <p className="text-xs text-[var(--ink-muted)] mt-1 break-all">{table.url}</p>
               </div>
-              <div
-                style={{
-                  marginTop: 14,
-                  background: "var(--paper)",
-                  border: "1px solid var(--line)",
-                  borderRadius: 12,
-                  padding: 12,
-                  display: "grid",
-                  placeItems: "center",
-                }}
-              >
+              <div className="p-4 rounded-2xl bg-[var(--bg-tile)] border border-[var(--border-soft)] grid place-items-center">
                 <img
                   src={`/api/tables/${table.id}/qr.svg`}
                   alt={`QR da ${table.name}`}
-                  width={160}
-                  height={160}
-                  style={{ width: 160, height: 160 }}
+                  width={156}
+                  height={156}
+                  className="w-[156px] h-[156px]"
                 />
               </div>
-              <div style={{ display: "flex", gap: 8, flexWrap: "wrap", marginTop: 14 }}>
+              <div className="flex flex-wrap items-center gap-2">
                 <a
-                  className="btn btn-secondary btn-sm"
+                  className="btn btn--teal btn--sm"
                   href={table.url}
                   target="_blank"
                   rel="noreferrer"
                 >
                   Abrir
                 </a>
-                <button className="btn btn-ghost btn-sm" onClick={() => void regen(table)}>
+                <Button variant="ghost" size="sm" onClick={() => void regen(table)}>
                   Novo código
-                </button>
-                <button
-                  className="btn btn-ghost btn-sm"
-                  style={{ color: "var(--danger)" }}
-                  onClick={() => setDeleteTarget(table)}
-                >
+                </Button>
+                <Button variant="wavy-danger" size="sm" onClick={() => setDeleteTarget(table)}>
                   Remover
-                </button>
+                </Button>
               </div>
             </article>
           ))}
-          {tables.length === 0 && (
-            <div className="card" style={{ padding: 20, color: "var(--ink-muted)" }}>
-              Nenhuma mesa cadastrada.
-            </div>
-          )}
         </div>
       )}
 
       <Modal
-        open={!!deleteTarget}
+        open={Boolean(deleteTarget)}
         title="Remover mesa"
         tone="danger"
         onClose={() => setDeleteTarget(null)}
         actions={
           <>
-            <button className="btn btn-secondary" onClick={() => setDeleteTarget(null)}>
+            <Button variant="ghost" onClick={() => setDeleteTarget(null)}>
               Voltar
-            </button>
-            <button
-              className="btn btn-primary"
-              style={{ background: "var(--danger)" }}
-              onClick={() => void remove()}
-            >
+            </Button>
+            <Button variant="danger" onClick={() => void remove()}>
               Remover
-            </button>
+            </Button>
           </>
         }
       >
-        <p>
-          A mesa <strong>{deleteTarget?.name}</strong> será removida. O QR antigo deixará de
-          funcionar.
+        <p className="text-sm text-[var(--ink-muted)]">
+          A mesa <strong className="text-[var(--ink)]">{deleteTarget?.name}</strong> será removida.
+          O QR antigo deixará de funcionar.
         </p>
       </Modal>
     </div>

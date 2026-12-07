@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 64 64" fill="none">
+  <rect width="64" height="64" fill="#071E22"/>
+  <!-- Azulejo noturno em baixo contraste -->
+  <path d="M0 0H16A16 16 0 0 1 0 16Z" fill="#0C2A30"/>
+  <path d="M64 0V16A16 16 0 0 1 48 0Z" fill="#0C2A30"/>
+  <path d="M0 64V48A16 16 0 0 1 16 64Z" fill="#0C2A30"/>
+  <path d="M64 64H48A16 16 0 0 1 64 48Z" fill="#0C2A30"/>
+  <path d="M32 12C35 22 42 29 52 32C42 35 35 42 32 52C29 42 22 35 12 32C22 29 29 22 32 12Z" stroke="#11383F" stroke-width="1.5"/>
+  <circle cx="32" cy="32" r="3" fill="#14444C"/>
+  <rect x="0.5" y="0.5" width="63" height="63" stroke="#0E3036" stroke-opacity="0.6"/>
+</svg>

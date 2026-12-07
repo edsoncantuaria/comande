@@ -3,6 +3,8 @@ import { Link, useNavigate } from "react-router-dom";
 import { AuthShell } from "../components/AuthShell";
 import { api, ApiError } from "../lib/api";
 import { useAuth } from "../lib/auth";
+import { Button } from "../ui/Button";
+import { Field, Input } from "../ui/Field";
 
 export function RegisterPage() {
   const { refresh } = useAuth();
@@ -40,24 +42,23 @@ export function RegisterPage() {
       footer={
         <p>
           Já tem conta?{" "}
-          <Link to="/entrar" style={{ color: "var(--terra-text)", fontWeight: 600 }}>
+          <Link to="/entrar" className="font-extrabold text-[var(--teal)] underline">
             Entrar
           </Link>
         </p>
       }
     >
-      <form onSubmit={onSubmit} style={{ display: "grid", gap: 16 }}>
+      <form onSubmit={onSubmit} className="grid gap-4">
         {error && (
-          <div className="notice notice-error" role="alert">
+          <div
+            role="alert"
+            className="p-3.5 rounded-xl bg-[var(--guava-soft)] text-[var(--guava-deep)] font-bold text-sm"
+          >
             {error}
           </div>
         )}
-        <div className="field">
-          <label className="field-label" htmlFor="name">
-            Seu nome
-          </label>
-          <input
-            className="input"
+        <Field id="name" label="Seu nome">
+          <Input
             id="name"
             required
             maxLength={80}
@@ -65,13 +66,9 @@ export function RegisterPage() {
             onChange={(e) => setName(e.target.value)}
             autoComplete="name"
           />
-        </div>
-        <div className="field">
-          <label className="field-label" htmlFor="establishmentName">
-            Nome da casa
-          </label>
-          <input
-            className="input"
+        </Field>
+        <Field id="establishmentName" label="Nome da casa">
+          <Input
             id="establishmentName"
             required
             maxLength={80}
@@ -79,26 +76,18 @@ export function RegisterPage() {
             onChange={(e) => setEstablishmentName(e.target.value)}
             placeholder="Ex.: Cantina do Largo"
           />
-        </div>
-        <div className="field">
-          <label className="field-label" htmlFor="city">
-            Cidade (opcional)
-          </label>
-          <input
-            className="input"
+        </Field>
+        <Field id="city" label="Cidade (opcional)">
+          <Input
             id="city"
             maxLength={80}
             value={city}
             onChange={(e) => setCity(e.target.value)}
             autoComplete="address-level2"
           />
-        </div>
-        <div className="field">
-          <label className="field-label" htmlFor="email">
-            E-mail
-          </label>
-          <input
-            className="input"
+        </Field>
+        <Field id="email" label="E-mail">
+          <Input
             id="email"
             type="email"
             required
@@ -107,13 +96,9 @@ export function RegisterPage() {
             onChange={(e) => setEmail(e.target.value)}
             autoComplete="email"
           />
-        </div>
-        <div className="field">
-          <label className="field-label" htmlFor="password">
-            Senha
-          </label>
-          <input
-            className="input"
+        </Field>
+        <Field id="password" label="Senha" hint="Pelo menos 8 caracteres.">
+          <Input
             id="password"
             type="password"
             required
@@ -123,11 +108,10 @@ export function RegisterPage() {
             onChange={(e) => setPassword(e.target.value)}
             autoComplete="new-password"
           />
-          <p className="field-hint">Pelo menos 8 caracteres.</p>
-        </div>
-        <button className="btn btn-primary btn-block" type="submit" disabled={loading}>
+        </Field>
+        <Button type="submit" fullWidth loading={loading}>
           {loading ? "Criando conta…" : "Criar conta"}
-        </button>
+        </Button>
       </form>
     </AuthShell>
   );

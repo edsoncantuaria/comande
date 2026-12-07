@@ -1,0 +1,370 @@
+/* Superfícies esmaltadas, chips-toldo, etiquetas, campos, modais, toasts, skeletons */
+.plate {
+  background: var(--surface);
+  border-radius: var(--radius-arc-md);
+  box-shadow: var(--shadow-ceramic);
+  border: 1px solid rgba(11, 97, 102, 0.12);
+}
+
+.plate--lg {
+  border-radius: var(--radius-arc-lg);
+}
+
+/* Contorno escuro + sombra chapada reservado para 1-2 destaques por tela */
+.plate--accent {
+  border: 2.5px solid var(--teal-deep);
+  box-shadow: var(--shadow-plate);
+}
+
+/* Chip-toldo de categorias */
+.awning-chip {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  padding: 12px 18px 8px;
+  border-radius: 18px 18px 22px 22px;
+  background: var(--surface);
+  color: var(--ink);
+  border: 1.5px solid var(--border-soft);
+  font-weight: 800;
+  font-size: 0.92rem;
+  white-space: nowrap;
+  cursor: pointer;
+  overflow: hidden;
+  transition:
+    transform var(--dur-fast) var(--ease-out),
+    box-shadow var(--dur-fast) var(--ease-out),
+    background-color var(--dur-fast) var(--ease-out);
+}
+
+.awning-chip::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto 0;
+  height: 7px;
+  background: repeating-linear-gradient(90deg, var(--teal) 0 10px, var(--surface) 10px 20px);
+}
+
+.awning-chip:hover {
+  transform: translateY(-1px);
+  border-color: var(--teal);
+}
+
+.awning-chip.is-active {
+  background: var(--butter);
+  border-color: var(--butter-deep);
+  box-shadow: 0 4px 0 var(--butter-deep);
+}
+
+.awning-chip.is-active::before {
+  background: repeating-linear-gradient(90deg, var(--tangerine) 0 10px, #ffffff 10px 20px);
+}
+
+/* Etiqueta de preço recortada (feira) */
+.price-ribbon {
+  position: relative;
+  display: inline-flex;
+  align-items: baseline;
+  gap: 3px;
+  padding: 7px 22px 7px 24px;
+  background: var(--butter);
+  color: var(--ink);
+  border-radius: 8px 0 0 8px;
+  clip-path: polygon(0 0, calc(100% - 12px) 0, 100% 50%, calc(100% - 12px) 100%, 0 100%);
+  font-family: var(--font-display);
+  font-variation-settings:
+    "SOFT" 100,
+    "WONK" 1;
+  font-weight: 800;
+  font-size: 1.35rem;
+  line-height: 1;
+}
+
+.price-ribbon::before {
+  content: "";
+  position: absolute;
+  left: 9px;
+  top: 50%;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--surface);
+  transform: translateY(-50%);
+}
+
+.price-tag {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 2px;
+  font-family: var(--font-display);
+  font-variation-settings:
+    "SOFT" 100,
+    "WONK" 1;
+  font-weight: 800;
+  color: var(--ink);
+}
+
+.price-currency {
+  font-family: var(--font-body);
+  font-size: 0.72em;
+  font-weight: 800;
+  transform: translateY(-0.22em);
+}
+
+/* Tag-ladrilho (vegano, vegetariano, sem glúten, picante) */
+.tag-tile {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 10px;
+  border-radius: 9px 4px 9px 4px;
+  font-size: 0.8rem;
+  font-weight: 800;
+  line-height: 1.2;
+}
+
+.tag-tile--herb {
+  background: var(--herb-soft);
+  color: var(--herb);
+}
+
+.tag-tile--butter {
+  background: var(--butter-soft);
+  color: #6b4e00;
+}
+
+.tag-tile--guava {
+  background: var(--guava-soft);
+  color: var(--guava-deep);
+}
+
+.tag-tile--teal {
+  background: var(--teal-soft);
+  color: var(--teal-deep);
+}
+
+/* Campos de formulário acessíveis */
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.field__label {
+  font-size: var(--text-sm);
+  font-weight: 800;
+  color: var(--ink);
+}
+
+.field__input,
+.field__select,
+.field__textarea {
+  width: 100%;
+  min-height: 46px;
+  padding: 10px 14px;
+  border-radius: 14px;
+  border: 2px solid var(--border-soft);
+  background: var(--bg-tile);
+  color: var(--ink);
+  font-weight: 600;
+  transition:
+    border-color var(--dur-fast) var(--ease-out),
+    background-color var(--dur-fast) var(--ease-out);
+}
+
+.field__input:hover,
+.field__select:hover,
+.field__textarea:hover {
+  border-color: var(--teal);
+}
+
+.field__input:focus,
+.field__select:focus,
+.field__textarea:focus {
+  background: var(--surface);
+  border-color: var(--teal);
+}
+
+.field__input[aria-invalid="true"],
+.field__select[aria-invalid="true"],
+.field__textarea[aria-invalid="true"] {
+  border-color: var(--guava-deep);
+  background: #fff7f8;
+}
+
+.field__hint {
+  font-size: var(--text-xs);
+  color: var(--ink-muted);
+}
+
+.field__error {
+  font-size: var(--text-xs);
+  font-weight: 800;
+  color: var(--guava-deep);
+}
+
+/* Checkbox / Toggle */
+.check-row {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+  cursor: pointer;
+  font-weight: 700;
+  color: var(--ink);
+}
+
+.check-row input[type="checkbox"] {
+  width: 20px;
+  height: 20px;
+  accent-color: var(--teal);
+  cursor: pointer;
+}
+
+/* Modal & Sheet */
+.modal-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 90;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  background: rgba(6, 36, 39, 0.56);
+  backdrop-filter: blur(3px);
+  padding: 0;
+}
+
+@media (min-width: 640px) {
+  .modal-backdrop {
+    align-items: center;
+    padding: 20px;
+  }
+}
+
+.modal-panel {
+  width: 100%;
+  max-width: 560px;
+  max-height: 92dvh;
+  overflow-y: auto;
+  background: var(--surface);
+  border-radius: 28px 28px 0 0;
+  border-top: 4px solid var(--teal);
+  box-shadow: 0 -12px 40px rgba(6, 36, 39, 0.25);
+  animation: comande-sheet-up var(--dur-base) var(--ease-out);
+}
+
+@media (min-width: 640px) {
+  .modal-panel {
+    border-radius: var(--radius-arc-lg);
+    border: 2.5px solid var(--teal-deep);
+    box-shadow: var(--shadow-plate);
+    animation: comande-pop-in var(--dur-base) var(--ease-out);
+  }
+}
+
+.modal-header {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 18px 22px 14px;
+  background: var(--surface);
+  border-bottom: 1.5px dashed var(--border-soft);
+}
+
+.modal-body {
+  padding: 20px 22px 24px;
+}
+
+/* Toast */
+.toast-stack {
+  position: fixed;
+  right: 16px;
+  bottom: 16px;
+  z-index: 120;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  max-width: min(380px, calc(100vw - 32px));
+}
+
+.toast {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 13px 18px;
+  border-radius: var(--radius-arc-sm);
+  font-weight: 800;
+  font-size: var(--text-sm);
+  border: 2px solid var(--teal-deep);
+  box-shadow: var(--shadow-plate-sm);
+  animation: comande-toast-in var(--dur-base) var(--ease-spring);
+}
+
+.toast--ok {
+  background: var(--teal);
+  color: #ffffff;
+}
+
+.toast--error {
+  background: var(--guava-deep);
+  color: #ffffff;
+  border-color: #7d152b;
+}
+
+.toast--info {
+  background: var(--butter);
+  color: var(--ink);
+  border-color: var(--butter-deep);
+}
+
+/* Skeleton */
+.skeleton {
+  position: relative;
+  overflow: hidden;
+  border-radius: 14px;
+  background: var(--bg-tile-alt);
+}
+
+.skeleton::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgba(255, 255, 255, 0.7) 50%,
+    transparent 100%
+  );
+  transform: translateX(-100%);
+  animation: comande-shimmer 1.3s ease-in-out infinite;
+}
+
+/* EmptyState */
+.empty-state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 12px;
+  padding: 36px 24px;
+  border-radius: var(--radius-arc-md);
+  background: var(--surface);
+  border: 1.5px dashed var(--border-soft);
+}
+
+.empty-state__title {
+  font-size: 1.2rem;
+  color: var(--ink);
+}
+
+.empty-state__text {
+  max-width: 40ch;
+  color: var(--ink-muted);
+  font-size: var(--text-sm);
+}

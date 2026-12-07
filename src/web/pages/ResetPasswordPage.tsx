@@ -2,6 +2,8 @@ import { FormEvent, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import { AuthShell } from "../components/AuthShell";
 import { api, ApiError } from "../lib/api";
+import { Button } from "../ui/Button";
+import { Field, Input } from "../ui/Field";
 
 export function ResetPasswordPage() {
   const [params] = useSearchParams();
@@ -36,11 +38,14 @@ export function ResetPasswordPage() {
   if (!token) {
     return (
       <AuthShell title="Link inválido" subtitle="Este link de redefinição está incompleto.">
-        <div className="notice notice-error" role="alert">
+        <div
+          role="alert"
+          className="p-3.5 rounded-xl bg-[var(--guava-soft)] text-[var(--guava-deep)] font-bold text-sm"
+        >
           Falta o token de redefinição.
         </div>
-        <p style={{ marginTop: 16 }}>
-          <Link to="/esqueci-senha" style={{ color: "var(--terra-text)", fontWeight: 600 }}>
+        <p className="mt-4">
+          <Link to="/esqueci-senha" className="font-extrabold text-[var(--teal)] underline">
             Pedir um novo link
           </Link>
         </p>
@@ -54,32 +59,34 @@ export function ResetPasswordPage() {
       subtitle="Escolha uma nova senha para sua conta."
       footer={
         <p>
-          <Link to="/entrar" style={{ color: "var(--terra-text)", fontWeight: 600 }}>
+          <Link to="/entrar" className="font-extrabold text-[var(--teal)] underline">
             Voltar para entrar
           </Link>
         </p>
       }
     >
       {done ? (
-        <div className="notice notice-success" role="status">
+        <div
+          role="status"
+          className="p-4 rounded-xl bg-[var(--teal-soft)] text-[var(--teal-deep)] font-bold text-sm"
+        >
           Senha redefinida.{" "}
-          <Link to="/entrar" style={{ color: "#1F5A3D", fontWeight: 700 }}>
+          <Link to="/entrar" className="underline font-extrabold">
             Entrar com a nova senha
           </Link>
         </div>
       ) : (
-        <form onSubmit={onSubmit} style={{ display: "grid", gap: 16 }}>
+        <form onSubmit={onSubmit} className="grid gap-4">
           {error && (
-            <div className="notice notice-error" role="alert">
+            <div
+              role="alert"
+              className="p-3.5 rounded-xl bg-[var(--guava-soft)] text-[var(--guava-deep)] font-bold text-sm"
+            >
               {error}
             </div>
           )}
-          <div className="field">
-            <label className="field-label" htmlFor="password">
-              Nova senha
-            </label>
-            <input
-              className="input"
+          <Field id="password" label="Nova senha" hint="Pelo menos 8 caracteres.">
+            <Input
               id="password"
               type="password"
               required
@@ -88,14 +95,9 @@ export function ResetPasswordPage() {
               onChange={(e) => setPassword(e.target.value)}
               autoComplete="new-password"
             />
-            <p className="field-hint">Pelo menos 8 caracteres.</p>
-          </div>
-          <div className="field">
-            <label className="field-label" htmlFor="confirm">
-              Confirmar senha
-            </label>
-            <input
-              className="input"
+          </Field>
+          <Field id="confirm" label="Confirmar senha">
+            <Input
               id="confirm"
               type="password"
               required
@@ -104,10 +106,10 @@ export function ResetPasswordPage() {
               onChange={(e) => setConfirm(e.target.value)}
               autoComplete="new-password"
             />
-          </div>
-          <button className="btn btn-primary btn-block" type="submit" disabled={loading}>
+          </Field>
+          <Button type="submit" fullWidth loading={loading}>
             {loading ? "Salvando…" : "Redefinir senha"}
-          </button>
+          </Button>
         </form>
       )}
     </AuthShell>

@@ -35,15 +35,15 @@ Comandos rodados com limite de memória (`systemd-run --user --scope -p MemoryMa
 
 ## Rubrica (honesta)
 
-| Critério | Nota | Evidência |
-|---|---:|---|
-| Produto utilizável de ponta a ponta | 2.0 | build+test+e2e passando; fluxo QR→pedido→cozinha coberto |
-| UI/UX conferida em captura (estados/tamanhos) | 1.5 | capturas geradas por script; sem inspeção visual humana dos PNGs |
-| Validações e testes (negativos/borda) | 1.8 | 73 Vitest + 21 e2e + 2 landing; tabela "What it validates" ligada a testes |
-| README + capturas + GIF no padrão | 2.0 | README EN/PT-BR, hero/og/gif/screenshots gerados |
-| Código limpo e gates | 0.9 | `check` verde, CI+configs+docs; `PublicMenuPage.tsx` ainda >300 linhas |
-| Landing única com animação e teste | 1.0 | assinatura+reveal+contadores, reduced-motion testado, SEO presente |
-| **Total** | **9.2 / 10** | penalidades potenciais: revisão visual humana pendente das capturas |
+| Critério                                      |         Nota | Evidência                                                                  |
+| --------------------------------------------- | -----------: | -------------------------------------------------------------------------- |
+| Produto utilizável de ponta a ponta           |          2.0 | build+test+e2e passando; fluxo QR→pedido→cozinha coberto                   |
+| UI/UX conferida em captura (estados/tamanhos) |          1.5 | capturas geradas por script; sem inspeção visual humana dos PNGs           |
+| Validações e testes (negativos/borda)         |          1.8 | 73 Vitest + 21 e2e + 2 landing; tabela "What it validates" ligada a testes |
+| README + capturas + GIF no padrão             |          2.0 | README EN/PT-BR, hero/og/gif/screenshots gerados                           |
+| Código limpo e gates                          |          0.9 | `check` verde, CI+configs+docs; `PublicMenuPage.tsx` ainda >300 linhas     |
+| Landing única com animação e teste            |          1.0 | assinatura+reveal+contadores, reduced-motion testado, SEO presente         |
+| **Total**                                     | **9.2 / 10** | penalidades potenciais: revisão visual humana pendente das capturas        |
 
 ## Comandos de referência
 

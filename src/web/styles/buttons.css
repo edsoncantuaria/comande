@@ -1,0 +1,227 @@
+/* Botões — relevo tátil 4px que afunda no :active, foco animado, spinner próprio */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 10px 20px;
+  border-radius: var(--radius-pill);
+  border: 2px solid transparent;
+  font-family: var(--font-body);
+  font-weight: 800;
+  font-size: 0.95rem;
+  line-height: 1.15;
+  text-decoration: none;
+  cursor: pointer;
+  user-select: none;
+  transition:
+    transform var(--dur-fast) var(--ease-out),
+    box-shadow var(--dur-fast) var(--ease-out),
+    background-color var(--dur-fast) var(--ease-out),
+    border-color var(--dur-fast) var(--ease-out);
+}
+
+.btn--sm {
+  min-height: 44px;
+  padding: 8px 16px;
+  font-size: var(--text-sm);
+}
+
+.btn--lg {
+  min-height: 52px;
+  padding: 13px 26px;
+  font-size: 1.02rem;
+}
+
+.btn--full {
+  width: 100%;
+}
+
+/* Primário: Tangerina com texto escuro (contraste AA/AAA) */
+.btn--primary {
+  background: var(--tangerine);
+  color: var(--ink);
+  border-color: var(--tangerine-deep);
+  box-shadow: 0 4px 0 var(--tangerine-deep);
+}
+
+.btn--primary:hover:not(:disabled) {
+  background: var(--tangerine-hover);
+  transform: translateY(-1px);
+  box-shadow: 0 5px 0 var(--tangerine-deep);
+}
+
+.btn--primary:active:not(:disabled) {
+  transform: translateY(3px);
+  box-shadow: 0 1px 0 var(--tangerine-deep);
+}
+
+/* Secundário: Turquesa da marca */
+.btn--teal {
+  background: var(--teal);
+  color: #ffffff;
+  border-color: var(--teal-deep);
+  box-shadow: 0 4px 0 var(--teal-deep);
+}
+
+.btn--teal:hover:not(:disabled) {
+  background: var(--teal-hover);
+  transform: translateY(-1px);
+  box-shadow: 0 5px 0 var(--teal-deep);
+}
+
+.btn--teal:active:not(:disabled) {
+  transform: translateY(3px);
+  box-shadow: 0 1px 0 var(--teal-deep);
+}
+
+/* Apoio: Manteiga */
+.btn--butter {
+  background: var(--butter);
+  color: var(--ink);
+  border-color: var(--butter-deep);
+  box-shadow: 0 4px 0 var(--butter-deep);
+}
+
+.btn--butter:hover:not(:disabled) {
+  background: #ffce3b;
+  transform: translateY(-1px);
+  box-shadow: 0 5px 0 var(--butter-deep);
+}
+
+.btn--butter:active:not(:disabled) {
+  transform: translateY(3px);
+  box-shadow: 0 1px 0 var(--butter-deep);
+}
+
+/* Neutro esmaltado */
+.btn--ghost {
+  background: var(--surface);
+  color: var(--ink);
+  border-color: var(--border-soft);
+  box-shadow: 0 3px 0 var(--border-soft);
+}
+
+.btn--ghost:hover:not(:disabled) {
+  background: var(--surface-tint);
+  border-color: var(--teal);
+  transform: translateY(-1px);
+}
+
+.btn--ghost:active:not(:disabled) {
+  transform: translateY(2px);
+  box-shadow: 0 1px 0 var(--border-soft);
+}
+
+/* Perigo */
+.btn--danger {
+  background: var(--guava-deep);
+  color: #ffffff;
+  border-color: #7d152b;
+  box-shadow: 0 4px 0 #7d152b;
+}
+
+.btn--danger:hover:not(:disabled) {
+  background: #961e37;
+  transform: translateY(-1px);
+}
+
+.btn--danger:active:not(:disabled) {
+  transform: translateY(3px);
+  box-shadow: 0 1px 0 #7d152b;
+}
+
+/* Terciário: texto com sublinhado ondulado */
+.btn--wavy {
+  min-height: 44px;
+  padding: 6px 10px;
+  background: transparent;
+  border: none;
+  box-shadow: none;
+  color: var(--teal-deep);
+  text-decoration: underline wavy var(--tangerine);
+  text-underline-offset: 5px;
+  text-decoration-thickness: 2px;
+}
+
+.btn--wavy:hover:not(:disabled) {
+  color: var(--teal);
+  transform: translateY(-1px);
+}
+
+.btn--wavy-danger {
+  color: var(--guava-deep);
+  text-decoration-color: var(--guava);
+}
+
+/* Botão redondo + do cardápio */
+.btn-plus {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 46px;
+  height: 46px;
+  flex-shrink: 0;
+  border-radius: var(--radius-pill);
+  background: var(--tangerine);
+  color: var(--ink);
+  border: 2px solid var(--tangerine-deep);
+  box-shadow: 0 4px 0 var(--tangerine-deep);
+  cursor: pointer;
+  transition:
+    transform var(--dur-fast) var(--ease-out),
+    box-shadow var(--dur-fast) var(--ease-out),
+    background-color var(--dur-fast) var(--ease-out);
+}
+
+.btn-plus:hover:not(:disabled) {
+  background: var(--tangerine-hover);
+  transform: translateY(-1px);
+}
+
+.btn-plus:active:not(:disabled) {
+  transform: translateY(3px);
+  box-shadow: 0 1px 0 var(--tangerine-deep);
+}
+
+/* Botão ícone circular discreto */
+.btn--icon {
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border-radius: var(--radius-pill);
+  background: var(--surface-tint);
+  color: var(--teal-deep);
+  border: 1.5px solid var(--border-soft);
+  box-shadow: none;
+}
+
+.btn--icon:hover:not(:disabled) {
+  background: var(--teal-soft);
+  border-color: var(--teal);
+}
+
+.btn:disabled,
+.btn-plus:disabled {
+  opacity: 0.52;
+  cursor: not-allowed;
+  transform: none;
+}
+
+/* Spinner próprio do botão */
+.btn-spinner {
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  border: 2.5px solid currentColor;
+  border-top-color: transparent;
+  animation: comande-spin 650ms linear infinite;
+  flex-shrink: 0;
+}
+
+@keyframes comande-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}

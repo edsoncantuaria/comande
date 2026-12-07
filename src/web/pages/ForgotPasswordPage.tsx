@@ -2,6 +2,8 @@ import { FormEvent, useState } from "react";
 import { Link } from "react-router-dom";
 import { AuthShell } from "../components/AuthShell";
 import { api, ApiError } from "../lib/api";
+import { Button } from "../ui/Button";
+import { Field, Input } from "../ui/Field";
 
 export function ForgotPasswordPage() {
   const [email, setEmail] = useState("");
@@ -29,29 +31,31 @@ export function ForgotPasswordPage() {
       subtitle="Informe seu e-mail. Se ele estiver cadastrado, enviaremos um link para criar uma nova senha."
       footer={
         <p>
-          <Link to="/entrar" style={{ color: "var(--terra-text)", fontWeight: 600 }}>
+          <Link to="/entrar" className="font-extrabold text-[var(--teal)] underline">
             Voltar para entrar
           </Link>
         </p>
       }
     >
       {done ? (
-        <div className="notice notice-success" role="status">
+        <div
+          role="status"
+          className="p-4 rounded-xl bg-[var(--teal-soft)] text-[var(--teal-deep)] font-bold text-sm"
+        >
           Se o e-mail estiver cadastrado, você receberá um link para redefinir a senha.
         </div>
       ) : (
-        <form onSubmit={onSubmit} style={{ display: "grid", gap: 16 }}>
+        <form onSubmit={onSubmit} className="grid gap-4">
           {error && (
-            <div className="notice notice-error" role="alert">
+            <div
+              role="alert"
+              className="p-3.5 rounded-xl bg-[var(--guava-soft)] text-[var(--guava-deep)] font-bold text-sm"
+            >
               {error}
             </div>
           )}
-          <div className="field">
-            <label className="field-label" htmlFor="email">
-              E-mail
-            </label>
-            <input
-              className="input"
+          <Field id="email" label="E-mail">
+            <Input
               id="email"
               type="email"
               required
@@ -59,10 +63,10 @@ export function ForgotPasswordPage() {
               onChange={(e) => setEmail(e.target.value)}
               autoComplete="email"
             />
-          </div>
-          <button className="btn btn-primary btn-block" type="submit" disabled={loading}>
+          </Field>
+          <Button type="submit" fullWidth loading={loading}>
             {loading ? "Enviando…" : "Enviar link"}
-          </button>
+          </Button>
         </form>
       )}
     </AuthShell>

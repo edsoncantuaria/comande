@@ -1,6 +1,10 @@
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { api, ApiError } from "../lib/api";
-import { formatBRL, formatMinutes, todayKey } from "../lib/format";
+import { formatBRL, formatMinutes, statusLabel, todayKey } from "../lib/format";
+import { Button } from "../ui/Button";
+import { EmptyState } from "../ui/EmptyState";
+import { Field, Input } from "../ui/Field";
+import { CardSkeletonList } from "../ui/Skeleton";
 
 interface Summary {
   period: { from: string; to: string };
@@ -26,7 +30,7 @@ export function ReportsPage() {
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
 
-  async function load() {
+  const load = useCallback(async () => {
     setLoading(true);
     setError(null);
     try {
@@ -39,75 +43,39 @@ export function ReportsPage() {
     } finally {
       setLoading(false);
     }
-  }
+  }, [from, to]);
 
   useEffect(() => {
     void load();
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
+  const maxTopQty = data ? Math.max(1, ...data.topItems.map((i) => i.quantity)) : 1;
+  const maxStatusCount = data ? Math.max(1, ...Object.values(data.statusCounts)) : 1;
+
   return (
     <div>
-      <div style={{ marginBottom: 20 }}>
-        <p
-          style={{
-            color: "var(--terra-text)",
-            fontWeight: 700,
-            fontSize: 13,
-            letterSpacing: "0.06em",
-            textTransform: "uppercase",
-            marginBottom: 6,
-          }}
-        >
-          Relatórios
-        </p>
-        <h1 className="font-display" style={{ fontSize: 40, lineHeight: 1.1, color: "var(--ink)" }}>
-          Resumo do período
-        </h1>
-        <p style={{ color: "var(--ink-muted)", marginTop: 8 }}>
-          Pedidos, ticket médio, itens mais vendidos e tempo até ficar pronto.
-        </p>
-      </div>
+      <header className="page-head">
+        <div>
+          <span className="pill-kicker pill-kicker--butter">Relatórios</span>
+          <h1 className="page-head__title">Resumo do período</h1>
+          <p className="text-sm text-[var(--ink-muted)]">
+            Pedidos, ticket médio, itens mais vendidos e tempo até ficar pronto.
+          </p>
+        </div>
+      </header>
 
-      <div
-        className="card"
-        style={{
-          padding: 18,
-          marginBottom: 18,
-          display: "flex",
-          gap: 12,
-          alignItems: "end",
-          flexWrap: "wrap",
-        }}
-      >
-        <div className="field">
-          <label className="field-label" htmlFor="from">
-            De
-          </label>
-          <input
-            className="input"
-            id="from"
-            type="date"
-            value={from}
-            onChange={(e) => setFrom(e.target.value)}
-          />
-        </div>
-        <div className="field">
-          <label className="field-label" htmlFor="to">
-            Até
-          </label>
-          <input
-            className="input"
-            id="to"
-            type="date"
-            value={to}
-            onChange={(e) => setTo(e.target.value)}
-          />
-        </div>
-        <button className="btn btn-primary" onClick={() => void load()} disabled={loading}>
+      <div className="plate p-5 mb-6 flex flex-wrap items-end gap-3">
+        <Field id="from" label="De">
+          <Input id="from" type="date" value={from} onChange={(e) => setFrom(e.target.value)} />
+        </Field>
+        <Field id="to" label="Até">
+          <Input id="to" type="date" value={to} onChange={(e) => setTo(e.target.value)} />
+        </Field>
+        <Button loading={loading} onClick={() => void load()}>
           {loading ? "Carregando…" : "Ver relatório"}
-        </button>
+        </Button>
         <a
-          className="btn btn-secondary"
+          className="btn btn--teal"
           href={`/api/reports/export.csv?from=${encodeURIComponent(from)}&to=${encodeURIComponent(to)}`}
         >
           Exportar CSV
@@ -115,109 +83,121 @@ export function ReportsPage() {
       </div>
 
       {error && (
-        <div className="notice notice-error" role="alert" style={{ marginBottom: 16 }}>
+        <div
+          role="alert"
+          className="mb-4 p-4 rounded-2xl bg-[var(--guava-soft)] text-[var(--guava-deep)] font-bold text-sm"
+        >
           {error}
         </div>
       )}
 
-      {data && (
-        <>
-          <div
-            style={{
-              display: "grid",
-              gridTemplateColumns: "repeat(auto-fit, minmax(180px, 1fr))",
-              gap: 14,
-              marginBottom: 18,
-            }}
-          >
-            <Metric label="Pedidos" value={String(data.totalOrders)} />
-            <Metric label="Receita" value={formatBRL(data.revenueCents)} />
-            <Metric label="Ticket médio" value={formatBRL(data.avgTicketCents)} />
-            <Metric label="Tempo médio até pronto" value={formatMinutes(data.avgReadyMinutes)} />
-          </div>
-
-          <div
-            style={{
-              display: "grid",
-              gridTemplateColumns: "repeat(auto-fit, minmax(280px, 1fr))",
-              gap: 16,
-            }}
-          >
-            <div className="card" style={{ padding: 20 }}>
-              <h2 style={{ fontSize: 18, fontWeight: 700, marginBottom: 14 }}>Por status</h2>
-              <div style={{ display: "grid", gap: 10 }}>
-                {(["novo", "preparando", "pronto", "entregue", "cancelado"] as const).map((s) => (
-                  <div
-                    key={s}
-                    style={{
-                      display: "flex",
-                      justifyContent: "space-between",
-                      gap: 12,
-                      fontSize: 15,
-                    }}
-                  >
-                    <span style={{ color: "var(--ink-muted)", textTransform: "capitalize" }}>
-                      {s}
-                    </span>
-                    <span style={{ fontWeight: 700, fontVariantNumeric: "tabular-nums" }}>
-                      {data.statusCounts[s]}
-                    </span>
-                  </div>
-                ))}
-              </div>
+      {loading && !data ? (
+        <CardSkeletonList count={2} />
+      ) : (
+        data && (
+          <div className="grid gap-5">
+            <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+              <Metric label="Pedidos" value={String(data.totalOrders)} tone="butter" />
+              <Metric label="Receita" value={formatBRL(data.revenueCents)} tone="teal" />
+              <Metric label="Ticket médio" value={formatBRL(data.avgTicketCents)} tone="soft" />
+              <Metric
+                label="Tempo médio até pronto"
+                value={formatMinutes(data.avgReadyMinutes)}
+                tone="soft"
+              />
             </div>
 
-            <div className="card" style={{ padding: 20 }}>
-              <h2 style={{ fontSize: 18, fontWeight: 700, marginBottom: 14 }}>
-                Itens mais vendidos
-              </h2>
-              {data.topItems.length === 0 ? (
-                <p style={{ color: "var(--ink-muted)", fontSize: 14 }}>
-                  Nenhum item vendido no período.
-                </p>
-              ) : (
-                <div style={{ display: "grid", gap: 10 }}>
-                  {data.topItems.map((item) => (
-                    <div
-                      key={item.name}
-                      style={{
-                        display: "flex",
-                        justifyContent: "space-between",
-                        gap: 12,
-                        fontSize: 15,
-                      }}
-                    >
-                      <span style={{ color: "var(--ink)" }}>{item.name}</span>
-                      <span
-                        style={{ color: "var(--ink-muted)", fontVariantNumeric: "tabular-nums" }}
-                      >
-                        {item.quantity} · {formatBRL(item.totalCents)}
-                      </span>
-                    </div>
-                  ))}
+            <div className="grid gap-5 lg:grid-cols-2">
+              <section className="plate p-5">
+                <h2 className="font-display text-xl mb-4">Por status</h2>
+                <div className="grid gap-3">
+                  {(["novo", "preparando", "pronto", "entregue", "cancelado"] as const).map((s) => {
+                    const count = data.statusCounts[s];
+                    const pct = Math.round((count / maxStatusCount) * 100);
+                    return (
+                      <div key={s} className="grid gap-1">
+                        <div className="flex justify-between text-sm font-bold">
+                          <span className="text-[var(--ink-muted)]">{statusLabel(s)}</span>
+                          <span className="tabular-nums text-[var(--ink)]">{count}</span>
+                        </div>
+                        <div className="h-2.5 rounded-full bg-[var(--bg-tile-alt)] overflow-hidden">
+                          <div
+                            className="h-full rounded-full report-bar__fill"
+                            style={{
+                              width: `${count > 0 ? Math.max(8, pct) : 0}%`,
+                              background:
+                                s === "cancelado"
+                                  ? "var(--guava)"
+                                  : s === "novo"
+                                    ? "var(--tangerine)"
+                                    : "var(--teal)",
+                            }}
+                          />
+                        </div>
+                      </div>
+                    );
+                  })}
                 </div>
-              )}
+              </section>
+
+              <section className="plate p-5">
+                <h2 className="font-display text-xl mb-4">Itens mais vendidos</h2>
+                {data.topItems.length === 0 ? (
+                  <EmptyState
+                    title="Sem vendas no período"
+                    description="Nenhum item vendido no período selecionado."
+                  />
+                ) : (
+                  <div className="grid gap-3">
+                    {data.topItems.map((item) => {
+                      const pct = Math.round((item.quantity / maxTopQty) * 100);
+                      return (
+                        <div key={item.name} className="grid gap-1">
+                          <div className="flex justify-between gap-2 text-sm font-bold">
+                            <span className="text-[var(--ink)]">{item.name}</span>
+                            <span className="text-[var(--ink-muted)] tabular-nums">
+                              {item.quantity} · {formatBRL(item.totalCents)}
+                            </span>
+                          </div>
+                          <div className="h-2.5 rounded-full bg-[var(--bg-tile-alt)] overflow-hidden">
+                            <div
+                              className="h-full rounded-full bg-[var(--tangerine)] report-bar__fill"
+                              style={{ width: `${Math.max(10, pct)}%` }}
+                            />
+                          </div>
+                        </div>
+                      );
+                    })}
+                  </div>
+                )}
+              </section>
             </div>
           </div>
-        </>
+        )
       )}
     </div>
   );
 }
 
-function Metric({ label, value }: { label: string; value: string }) {
+function Metric({
+  label,
+  value,
+  tone,
+}: {
+  label: string;
+  value: string;
+  tone: "butter" | "teal" | "soft";
+}) {
+  const bg =
+    tone === "butter"
+      ? "var(--butter-soft)"
+      : tone === "teal"
+        ? "var(--surface-tint)"
+        : "var(--surface)";
   return (
-    <div className="card" style={{ padding: 18 }}>
-      <p style={{ fontSize: 13, color: "var(--ink-muted)", marginBottom: 8 }}>{label}</p>
-      <p
-        style={{
-          fontSize: 28,
-          fontWeight: 800,
-          color: "var(--ink)",
-          fontVariantNumeric: "tabular-nums",
-          lineHeight: 1.1,
-        }}
-      >
+    <div className="plate p-5" style={{ background: bg }}>
+      <p className="text-xs font-extrabold text-[var(--ink-muted)] mb-2">{label}</p>
+      <p className="font-display text-2xl sm:text-3xl font-black text-[var(--ink)] tabular-nums">
         {value}
       </p>
     </div>

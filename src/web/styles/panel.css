@@ -1,0 +1,326 @@
+/* Painel do Dono, Barra de Balcão, Pedidos, Editor, Mesas, Relatórios, Auth e Impressão */
+.panel-shell {
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  background: var(--bg-tile);
+}
+
+/* Barra de balcão: lateral no desktop, inferior no mobile */
+.rail {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 45;
+  display: flex;
+  align-items: center;
+  justify-content: space-around;
+  gap: 4px;
+  padding: 6px 8px;
+  background: var(--teal);
+  color: #ffffff;
+  border-top: 2px solid var(--teal-deep);
+}
+
+.rail__brand,
+.rail__footer {
+  display: none;
+}
+
+.rail__nav {
+  display: flex;
+  width: 100%;
+  justify-content: space-around;
+  gap: 4px;
+}
+
+.rail__link {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  min-width: 52px;
+  min-height: 48px;
+  padding: 6px 8px;
+  border-radius: 14px;
+  text-decoration: none;
+  color: #eef8f7;
+  font-size: 0.72rem;
+  font-weight: 800;
+  transition: transform var(--dur-fast) var(--ease-out);
+}
+
+.rail__link:hover {
+  background: rgba(255, 255, 255, 0.12);
+  color: #ffffff;
+}
+
+.rail__link.is-active {
+  background: var(--butter);
+  color: var(--ink);
+  box-shadow: 0 3px 0 var(--butter-deep);
+}
+
+.panel-main {
+  flex: 1;
+  min-width: 0;
+  padding: 20px 16px 86px;
+}
+
+@media (min-width: 900px) {
+  .panel-shell {
+    flex-direction: row;
+  }
+
+  .rail {
+    position: sticky;
+    top: 0;
+    left: auto;
+    right: auto;
+    bottom: auto;
+    height: 100dvh;
+    width: var(--rail-width);
+    flex-shrink: 0;
+    flex-direction: column;
+    justify-content: space-between;
+    padding: 18px 10px;
+    border-top: none;
+    border-right: 2px solid var(--teal-deep);
+  }
+
+  .rail__brand {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+    text-decoration: none;
+    color: #ffffff;
+  }
+
+  .rail__nav {
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .rail__link {
+    width: 100%;
+    min-height: 58px;
+    font-size: 0.78rem;
+  }
+
+  .rail__footer {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+    text-align: center;
+    padding-top: 12px;
+    border-top: 1px solid rgba(205, 232, 230, 0.22);
+    width: 100%;
+  }
+
+  .panel-main {
+    padding: 28px 32px 48px;
+  }
+}
+
+.panel-mobile-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 12px 16px;
+  background: var(--teal);
+  color: #ffffff;
+}
+
+@media (min-width: 900px) {
+  .panel-mobile-top {
+    display: none;
+  }
+}
+
+/* Cabeçalho padrão das telas do painel */
+.page-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 16px;
+  padding-bottom: 18px;
+  margin-bottom: 24px;
+  border-bottom: 1.5px solid rgba(11, 97, 102, 0.16);
+}
+
+.page-head__title {
+  font-size: clamp(1.75rem, 3vw, 2.35rem);
+  margin: 8px 0 4px;
+}
+
+/* 3 trilhos de pedidos */
+.orders-board {
+  display: grid;
+  gap: 18px;
+}
+
+@media (min-width: 980px) {
+  .orders-board {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    align-items: start;
+  }
+}
+
+.orders-col {
+  border-radius: var(--radius-arc-md);
+  background: rgba(255, 255, 255, 0.52);
+  border: 1px solid rgba(11, 97, 102, 0.12);
+  overflow: hidden;
+}
+
+.orders-col__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 14px 16px;
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: 1.15rem;
+}
+
+.orders-col__head--novo {
+  background: var(--tangerine);
+  color: var(--ink);
+  border-top: 7px solid var(--butter);
+}
+
+.orders-col__head--preparando {
+  background: var(--butter);
+  color: var(--ink);
+  border-top: 7px solid var(--surface);
+}
+
+.orders-col__head--pronto {
+  background: var(--teal);
+  color: #ffffff;
+  border-top: 7px solid var(--teal-soft);
+}
+
+.orders-col__count {
+  min-width: 32px;
+  height: 32px;
+  padding: 0 8px;
+  border-radius: 50%;
+  background: var(--surface);
+  color: var(--ink);
+  font-family: var(--font-body);
+  font-size: 0.9rem;
+  font-weight: 800;
+  display: grid;
+  place-items: center;
+}
+
+.orders-col__list {
+  padding: 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+/* Editor de cardápio */
+.editor-cat {
+  background: var(--surface);
+  border-radius: var(--radius-arc-md);
+  box-shadow: var(--shadow-ceramic);
+  overflow: hidden;
+  margin-bottom: 22px;
+}
+
+.editor-cat__stripe {
+  height: 8px;
+  background: repeating-linear-gradient(-45deg, var(--tangerine) 0 12px, var(--butter) 12px 24px);
+}
+
+.editor-cat__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 16px 20px;
+  background: var(--surface-tint);
+}
+
+.editor-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  padding: 16px 20px;
+  border-top: 1.5px dashed var(--border-soft);
+  transition: opacity var(--dur-base) var(--ease-out);
+}
+
+.editor-row.is-hidden-item {
+  opacity: 0.62;
+  background: var(--bg-tile);
+}
+
+/* Auth Shell */
+.auth-page {
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  background:
+    linear-gradient(180deg, rgba(241, 248, 247, 0.92), rgba(226, 241, 239, 0.96)),
+    var(--pattern-arco);
+  background-size:
+    auto,
+    48px 48px;
+}
+
+.auth-main {
+  flex: 1;
+  display: grid;
+  place-items: center;
+  padding: 32px 16px;
+}
+
+.auth-card {
+  width: 100%;
+  max-width: 460px;
+  background: var(--surface);
+  border-radius: var(--radius-arc-lg);
+  border: 2.5px solid var(--teal-deep);
+  box-shadow: var(--shadow-plate);
+  padding: 28px 26px;
+}
+
+/* Impressão de QRs limpa para papel */
+@media print {
+  body {
+    background: #ffffff !important;
+    color: #000000 !important;
+  }
+
+  .no-print,
+  .rail,
+  .panel-mobile-top,
+  .awning-top-bar {
+    display: none !important;
+  }
+
+  .print-grid {
+    display: grid !important;
+    grid-template-columns: repeat(2, 1fr) !important;
+    gap: 16px !important;
+  }
+
+  .print-card {
+    break-inside: avoid;
+    border: 2px solid #000000 !important;
+    box-shadow: none !important;
+    background: #ffffff !important;
+  }
+}

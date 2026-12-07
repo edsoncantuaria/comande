@@ -1,0 +1,94 @@
+/* Comandê — Design Tokens (Azulejo & Feira / Azulejo da Noite) */
+:root {
+  /* Tipografia */
+  --font-display: "Fraunces Variable", Georgia, serif;
+  --font-body: "Nunito", system-ui, -apple-system, sans-serif;
+
+  /* Escala tipográfica */
+  --text-xs: 0.78rem;
+  --text-sm: 0.875rem;
+  --text-base: 1rem;
+  --text-lg: 1.125rem;
+  --text-xl: 1.35rem;
+  --text-2xl: 1.75rem;
+  --text-3xl: clamp(2rem, 4vw, 2.75rem);
+  --text-hero: clamp(2.4rem, 5.4vw, 3.85rem);
+
+  /* Paleta Claro — Azulejo & Feira */
+  --bg-tile: #f1f8f7;
+  --bg-tile-alt: #e2f1ef;
+  --surface: #ffffff;
+  --surface-tint: #e9f5f4;
+
+  --teal: #0b6166;
+  --teal-hover: #084e52;
+  --teal-deep: #06383b;
+  --teal-soft: #cde8e6;
+
+  --tangerine: #ff7a1a;
+  --tangerine-hover: #f56b0a;
+  --tangerine-deep: #b54700;
+  --tangerine-soft: #ffe4ce;
+
+  --butter: #ffd659;
+  --butter-deep: #ba8b00;
+  --butter-soft: #fff5d1;
+
+  --guava: #f05d78;
+  --guava-deep: #b02542;
+  --guava-soft: #fde0e6;
+
+  --herb: #166534;
+  --herb-soft: #dcfce7;
+
+  --ink: #072b2e;
+  --ink-muted: #2b595d;
+  --border-tile: #0b6166;
+  --border-soft: #b8dad8;
+
+  /* Paleta Escuro — Azulejo da Noite (Cozinha KDS) */
+  --night-bg: #071e22;
+  --night-surface: #0d2d33;
+  --night-surface-2: #123b42;
+  --night-border: #1e5962;
+  --night-ink: #f2faf9;
+  --night-muted: #9dc8cc;
+  --night-ok: #46e0d0;
+  --night-warn: #ffd659;
+  --night-late: #ff7a92;
+
+  /* Formas — Arco de azulejo */
+  --radius-arc-lg: 34px 12px 14px 12px;
+  --radius-arc-md: 24px 10px 12px 10px;
+  --radius-arc-sm: 16px 8px 8px 8px;
+  --radius-arc-right: 12px 34px 12px 14px;
+  --radius-pill: 999px;
+
+  /* Sombras: esmalte suave para conteúdo, chapada só para ações e 1-2 destaques */
+  --shadow-ceramic:
+    0 1px 0 rgba(255, 255, 255, 0.9) inset, 0 10px 26px -14px rgba(6, 56, 59, 0.22),
+    0 2px 6px rgba(6, 56, 59, 0.08);
+  --shadow-ceramic-hover:
+    0 1px 0 rgba(255, 255, 255, 0.95) inset, 0 14px 30px -12px rgba(6, 56, 59, 0.28),
+    0 3px 8px rgba(6, 56, 59, 0.1);
+  --shadow-plate: 5px 5px 0 var(--teal-deep);
+  --shadow-plate-sm: 3px 3px 0 var(--teal-deep);
+  --shadow-plate-night: 5px 5px 0 #031114;
+
+  /* Padrões SVG locais */
+  --pattern-estrela: url("/tiles/tile-estrela.svg");
+  --pattern-arco: url("/tiles/tile-arco.svg");
+  --pattern-noite: url("/tiles/tile-noite.svg");
+
+  /* Movimento */
+  --dur-fast: 160ms;
+  --dur-base: 280ms;
+  --dur-slow: 420ms;
+  --ease-out: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --ease-in: cubic-bezier(0.4, 0, 1, 1);
+  --ease-spring: cubic-bezier(0.22, 1.15, 0.36, 1);
+
+  /* Dimensões da Barra de Balcão */
+  --rail-width: 116px;
+  --focus-ring: 3px solid var(--tangerine);
+}

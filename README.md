@@ -66,20 +66,20 @@ curl -s http://127.0.0.1:3000/api/health
 
 ## What it validates
 
-| Rule | Covered by |
-| --- | --- |
-| The total is computed on the server with options and quantity; the client cannot tamper with a price | `tests/api-orders.test.ts`, `tests/domain.test.ts` |
-| Required option groups, single-choice exactly one, multiple-choice min and max, duplicates and foreign options are rejected | `tests/domain-extra.test.ts`, `tests/api-orders.test.ts` |
-| Quantity must be between 1 and 99; an order without items is refused | `tests/domain-extra.test.ts`, `tests/domain.test.ts` |
-| Order status flow new, preparing, ready, delivered; cancelling needs a reason; skipping or going back is refused | `tests/domain-extra.test.ts`, `tests/api-orders.test.ts` |
-| A closed venue, an unavailable item and a wrong table code refuse the order; a per-table cooldown stops abuse | `tests/api-orders.test.ts` |
-| Daily order numbering restarts on the next day, by time zone | `tests/domain.test.ts`, `tests/api-orders.test.ts` |
-| No cross-venue access to categories, items, tables, orders and reports (IDOR) | `tests/api-idor.test.ts` |
-| Photo upload checks signature and size (1 MB); a fake image extension is rejected | `tests/ws-and-upload.test.ts`, `tests/api-reports-upload-ws.test.ts` |
-| Live updates: a panel never receives another venue's events; an order socket only receives its own order | `tests/api-reports-upload-ws.test.ts` |
-| Password reset (expiry, reuse, no email enumeration), password change invalidates other sessions, account deletion | `tests/integration.test.ts`, `tests/api-hardening.test.ts` |
-| Login and register rate limit, without throttling ordinary menu traffic from a shared Wi-Fi IP | `tests/api-hardening.test.ts` |
-| Reports: totals, average ticket, best sellers and time to ready checked by hand; CSV with BOM and escaping | `tests/api-reports-upload-ws.test.ts` |
+| Rule                                                                                                                        | Covered by                                                           |
+| --------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------- |
+| The total is computed on the server with options and quantity; the client cannot tamper with a price                        | `tests/api-orders.test.ts`, `tests/domain.test.ts`                   |
+| Required option groups, single-choice exactly one, multiple-choice min and max, duplicates and foreign options are rejected | `tests/domain-extra.test.ts`, `tests/api-orders.test.ts`             |
+| Quantity must be between 1 and 99; an order without items is refused                                                        | `tests/domain-extra.test.ts`, `tests/domain.test.ts`                 |
+| Order status flow new, preparing, ready, delivered; cancelling needs a reason; skipping or going back is refused            | `tests/domain-extra.test.ts`, `tests/api-orders.test.ts`             |
+| A closed venue, an unavailable item and a wrong table code refuse the order; a per-table cooldown stops abuse               | `tests/api-orders.test.ts`                                           |
+| Daily order numbering restarts on the next day, by time zone                                                                | `tests/domain.test.ts`, `tests/api-orders.test.ts`                   |
+| No cross-venue access to categories, items, tables, orders and reports (IDOR)                                               | `tests/api-idor.test.ts`                                             |
+| Photo upload checks signature and size (1 MB); a fake image extension is rejected                                           | `tests/ws-and-upload.test.ts`, `tests/api-reports-upload-ws.test.ts` |
+| Live updates: a panel never receives another venue's events; an order socket only receives its own order                    | `tests/api-reports-upload-ws.test.ts`                                |
+| Password reset (expiry, reuse, no email enumeration), password change invalidates other sessions, account deletion          | `tests/integration.test.ts`, `tests/api-hardening.test.ts`           |
+| Login and register rate limit, without throttling ordinary menu traffic from a shared Wi-Fi IP                              | `tests/api-hardening.test.ts`                                        |
+| Reports: totals, average ticket, best sellers and time to ready checked by hand; CSV with BOM and escaping                  | `tests/api-reports-upload-ws.test.ts`                                |
 
 ## How to test
 
