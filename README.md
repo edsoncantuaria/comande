@@ -17,7 +17,7 @@ QR menu and live orders for small restaurants, cafés and food trucks. Customers
 </div>
 
 > [!IMPORTANT]
-> Local-first demo. No payments, no delivery, no iFood integration. Comandê organizes orders (table/counter/pickup) and live status — it does not process charges or issue invoices.
+> Local-first demo. No online payment gateway, no delivery, no iFood integration. Comandê organizes orders (table/counter/pickup), records payments received at the counter (Pix/cash/card, partial or installment plans, with receipt) and live status — it does not charge online or issue invoices.
 
 <div align="center">
   <img src="./docs/assets/preview.gif" alt="Comandê flow: customer places an order from the phone and the kitchen receives it live" width="760">
@@ -29,7 +29,7 @@ Comandê is a single-process Node.js web app for small food businesses. The owne
 
 ## What it is not
 
-- No payment processing.
+- No online payment gateway (payments received at the counter are recorded, not charged online).
 - No delivery.
 - No iFood integration.
 - No tax/invoice calculation.
@@ -80,6 +80,11 @@ curl -s http://127.0.0.1:3000/api/health
 | Password reset (expiry, reuse, no email enumeration), password change invalidates other sessions, account deletion          | `tests/integration.test.ts`, `tests/api-hardening.test.ts`           |
 | Login and register rate limit, without throttling ordinary menu traffic from a shared Wi-Fi IP                              | `tests/api-hardening.test.ts`                                        |
 | Reports: totals, average ticket, best sellers and time to ready checked by hand; CSV with BOM and escaping                  | `tests/api-reports-upload-ws.test.ts`                                |
+| Payments: total/paid/remaining computed on the server; overpayment and payments on cancelled orders are refused             | `tests/payments.test.ts`                                             |
+| Installment plans (2–12) split in equal cents (remainder on the last one), first installment paid now, monthly due dates    | `tests/payments.test.ts`                                             |
+| Settle a pending installment, reverse a paid one (receipt kept, marked as reversed), receipt code per payment               | `tests/payments.test.ts`                                             |
+| No cross-venue access to payments, table bills and receipts (IDOR)                                                          | `tests/payments.test.ts`                                             |
+| Table bill shows open orders; delivered and fully paid leaves the bill; reports split received vs to receive (CSV columns)  | `tests/payments.test.ts`, `tests/api-reports-upload-ws.test.ts`      |
 
 ## How to test
 

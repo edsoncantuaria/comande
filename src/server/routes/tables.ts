@@ -5,6 +5,8 @@ import { requireEstablishment } from "../lib/ownership.js";
 import { badRequest, notFound } from "../lib/errors.js";
 import { makeTableCode } from "../lib/auth.js";
 import { nowIso } from "../db/database.js";
+import { loadOrderPaymentData, loadPaidCentsByOrders } from "../lib/payment-helpers.js";
+import { loadItems, mapOrder } from "./orders.js";
 
 const tableSchema = z.object({ name: z.string().trim().min(1).max(40) });
 
@@ -26,16 +28,96 @@ export function registerTableRoutes(app: FastifyInstance): void {
         "SELECT id, name, code, active, created_at FROM tables WHERE establishment_id = ? ORDER BY id ASC",
       )
       .all(establishmentId) as Array<Record<string, unknown>>;
+
+    const tableOrders = db
+      .prepare(
+        `SELECT id, table_id, status, total_cents
+         FROM orders
+         WHERE establishment_id = ? AND table_id IS NOT NULL AND status != 'cancelado'`,
+      )
+      .all(establishmentId) as Array<{
+      id: number;
+      table_id: number;
+      status: string;
+      total_cents: number;
+    }>;
+    const paidByOrder = loadPaidCentsByOrders(
+      db,
+      tableOrders.map((o) => Number(o.id)),
+    );
+    const openStats = new Map<number, { count: number; totalCents: number }>();
+    for (const o of tableOrders) {
+      const paid = paidByOrder.get(Number(o.id)) ?? 0;
+      const remaining = Math.max(0, Number(o.total_cents) - paid);
+      if (o.status === "entregue" && remaining === 0) continue;
+      const tId = Number(o.table_id);
+      const cur = openStats.get(tId) ?? { count: 0, totalCents: 0 };
+      cur.count += 1;
+      cur.totalCents += remaining;
+      openStats.set(tId, cur);
+    }
+
     const slug = String(est.slug);
     return {
-      tables: rows.map((r) => ({
-        id: r.id,
-        name: r.name,
-        code: r.code,
-        active: Boolean(r.active),
-        createdAt: r.created_at,
-        url: `${app.deps.config.baseUrl}/c/${encodeURIComponent(slug)}/m/${encodeURIComponent(String(r.code))}`,
-      })),
+      tables: rows.map((r) => {
+        const stats = openStats.get(Number(r.id)) ?? { count: 0, totalCents: 0 };
+        return {
+          id: r.id,
+          name: r.name,
+          code: r.code,
+          active: Boolean(r.active),
+          createdAt: r.created_at,
+          url: `${app.deps.config.baseUrl}/c/${encodeURIComponent(slug)}/m/${encodeURIComponent(String(r.code))}`,
+          openOrdersCount: stats.count,
+          openTotalCents: stats.totalCents,
+        };
+      }),
+    };
+  });
+
+  app.get("/api/tables/:id/conta", async (req) => {
+    const { establishmentId } = requireEstablishment(db, req);
+    const id = Number((req.params as { id: string }).id);
+    const table = ownTable(establishmentId, id);
+    const rows = db
+      .prepare(
+        `SELECT o.*, t.name as table_name
+         FROM orders o LEFT JOIN tables t ON t.id = o.table_id
+         WHERE o.establishment_id = ? AND o.table_id = ? AND o.status != 'cancelado'
+         ORDER BY o.created_at DESC`,
+      )
+      .all(establishmentId, id) as Array<Record<string, unknown>>;
+
+    const openOrders = [];
+    let totalCents = 0;
+    let paidCents = 0;
+    let remainingCents = 0;
+
+    for (const row of rows) {
+      const orderId = Number(row.id);
+      const paymentData = loadOrderPaymentData(db, orderId, Number(row.total_cents));
+      if (row.status === "entregue" && paymentData.paymentSummary.remainingCents === 0) {
+        continue;
+      }
+      totalCents += paymentData.paymentSummary.totalCents;
+      paidCents += paymentData.paymentSummary.paidCents;
+      remainingCents += paymentData.paymentSummary.remainingCents;
+      openOrders.push(mapOrder(row, loadItems(db, orderId), String(table.name), paymentData));
+    }
+
+    return {
+      table: {
+        id: Number(table.id),
+        name: String(table.name),
+        code: String(table.code),
+      },
+      orders: openOrders,
+      totals: {
+        ordersCount: openOrders.length,
+        totalCents,
+        paidCents,
+        remainingCents,
+      },
     };
   });
 

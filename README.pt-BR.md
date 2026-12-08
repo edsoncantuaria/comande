@@ -17,7 +17,7 @@ Cardápio digital por QR e pedidos ao vivo para lanchonete, padaria, food truck 
 </div>
 
 > [!IMPORTANT]
-> Demonstração local, sem pagamento, sem delivery e sem integração com iFood. O Comandê organiza o pedido (mesa/balcão/retirada) e o acompanhamento; não processa cobrança nem emite nota fiscal.
+> Demonstração local, sem gateway de pagamento online, sem delivery e sem integração com iFood. O Comandê organiza o pedido (mesa/balcão/retirada), o registro do recebimento no balcão (Pix/dinheiro/cartão, parcial ou parcelado, com recibo) e o acompanhamento; não cobra online nem emite nota fiscal.
 
 <div align="center">
   <img src="./docs/assets/preview.gif" alt="Fluxo do Comandê: cliente monta o pedido pelo cardápio e a cozinha recebe ao vivo" width="760">
@@ -43,7 +43,7 @@ O foco é ser direto para quem serve de verdade: lanchonete, padaria, cafeteria,
 
 ## O que não é
 
-- Não processa pagamento.
+- Não processa pagamento online (sem gateway): o recebimento no balcão é registrado, não cobrado pela internet.
 - Não faz delivery.
 - Não integra com iFood.
 - Não emite nota fiscal.
@@ -83,35 +83,42 @@ curl -s http://127.0.0.1:3000/api/health
 
 ## Recursos
 
-| O que você pode verificar                                           | Onde                                       |
-| ------------------------------------------------------------------- | ------------------------------------------ |
-| Cardápio público por QR da mesa (com código secreto)                | `/c/:slug/m/:codigo`                       |
-| Pedido do cliente no celular (mesa)                                 | cardápio público → carrinho → enviar       |
-| Acompanhamento do pedido em tempo real                              | `/c/:slug/pedido/:token`                   |
-| Painel de pedidos ao vivo                                           | `/painel/pedidos`                          |
-| Tela de cozinha (KDS), modo escuro, urgência por tempo              | `/cozinha`                                 |
-| Pedido de balcão/retirada                                           | `/painel/pedidos`                          |
-| Editor de cardápio (categorias, itens, fotos, tags, opções)         | `/painel/cardapio`                         |
-| Mesas com QR para impressão                                         | `/painel/mesas` e `/painel/mesas/imprimir` |
-| Relatório por período e CSV                                         | `/painel/relatorios`                       |
-| Conta do dono (cadastro, login, recuperação de senha, apagar conta) | `/criar-conta`, `/entrar`                  |
+| O que você pode verificar                                            | Onde                                       |
+| -------------------------------------------------------------------- | ------------------------------------------ |
+| Cardápio público por QR da mesa (com código secreto)                 | `/c/:slug/m/:codigo`                       |
+| Pedido do cliente no celular (mesa)                                  | cardápio público → carrinho → enviar       |
+| Acompanhamento do pedido em tempo real                               | `/c/:slug/pedido/:token`                   |
+| Painel de pedidos ao vivo                                            | `/painel/pedidos`                          |
+| Tela de cozinha (KDS), modo escuro, urgência por tempo               | `/cozinha`                                 |
+| Pedido de balcão/retirada                                            | `/painel/pedidos`                          |
+| Receber pagamento (integral, metade, valor livre ou parcelado 2–12x) | `/painel/pedidos` → Receber                |
+| Conta da mesa (em aberto por mesa, receber por pedido)               | `/painel/mesas` → Ver conta                |
+| Editor de cardápio (categorias, itens, fotos, tags, opções)          | `/painel/cardapio`                         |
+| Mesas com QR para impressão                                          | `/painel/mesas` e `/painel/mesas/imprimir` |
+| Relatório por período (recebido, a receber, parcelas a vencer) e CSV | `/painel/relatorios`                       |
+| Conta do dono (cadastro, login, recuperação de senha, apagar conta)  | `/criar-conta`, `/entrar`                  |
 
 ## O que o Comandê valida
 
 Cada regra abaixo é aplicada no servidor (autoridade) e coberta por teste.
 
-| Regra                            | Como é validada                                                                                                                      | Teste                                                                                                  |
-| -------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------ |
-| Preço calculado no servidor      | o total é recalculado a partir do cardápio; preço adulterado enviado pelo cliente é ignorado                                         | [`tests/api-orders.test.ts`](tests/api-orders.test.ts)                                                 |
-| Opções mín/máx e opção inválida  | grupo obrigatório, máximo de escolhas e opção de outro item/grupo são recusados                                                      | [`tests/domain.test.ts`](tests/domain.test.ts), [`tests/api-orders.test.ts`](tests/api-orders.test.ts) |
-| Mesa/código válido               | pedido só entra com slug + código de mesa ativo; código errado não cria pedido                                                       | [`tests/api-orders.test.ts`](tests/api-orders.test.ts)                                                 |
-| Casa fechada / item indisponível | estabelecimento fechado recusa pedido; item indisponível é recusado com mensagem                                                     | [`tests/api-orders.test.ts`](tests/api-orders.test.ts)                                                 |
-| Cooldown por mesa                | dois pedidos seguidos da mesma mesa dentro da janela são recusados (configurável)                                                    | [`tests/api-orders.test.ts`](tests/api-orders.test.ts)                                                 |
-| Transição de status              | só transições válidas (`novo → preparando → pronto → entregue`, cancelamento com motivo)                                             | [`tests/domain.test.ts`](tests/domain.test.ts), [`tests/api-orders.test.ts`](tests/api-orders.test.ts) |
-| Autorização por dono (IDOR)      | rotas do painel exigem sessão e escopo do estabelecimento; dado de outro dono não vaza                                               | [`tests/api-idor.test.ts`](tests/api-idor.test.ts)                                                     |
-| Upload de foto                   | apenas JPG/PNG/WebP, assinatura do arquivo conferida, máximo 1 MB                                                                    | [`tests/api-reports-upload-ws.test.ts`](tests/api-reports-upload-ws.test.ts)                           |
-| Login/recuperação de senha       | credencial errada não revela conta; token de redefinição é de uso único e expira                                                     | [`tests/api-hardening.test.ts`](tests/api-hardening.test.ts)                                           |
-| Rate limit em rotas sensíveis    | limite em login/cadastro/recuperação/senha e criação pública de pedido; rotas comuns não são limitadas por IP de Wi-Fi compartilhado | [`tests/api-hardening.test.ts`](tests/api-hardening.test.ts)                                           |
+| Regra                            | Como é validada                                                                                                                      | Teste                                                                                                                            |
+| -------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------- |
+| Preço calculado no servidor      | o total é recalculado a partir do cardápio; preço adulterado enviado pelo cliente é ignorado                                         | [`tests/api-orders.test.ts`](tests/api-orders.test.ts)                                                                           |
+| Opções mín/máx e opção inválida  | grupo obrigatório, máximo de escolhas e opção de outro item/grupo são recusados                                                      | [`tests/domain.test.ts`](tests/domain.test.ts), [`tests/api-orders.test.ts`](tests/api-orders.test.ts)                           |
+| Mesa/código válido               | pedido só entra com slug + código de mesa ativo; código errado não cria pedido                                                       | [`tests/api-orders.test.ts`](tests/api-orders.test.ts)                                                                           |
+| Casa fechada / item indisponível | estabelecimento fechado recusa pedido; item indisponível é recusado com mensagem                                                     | [`tests/api-orders.test.ts`](tests/api-orders.test.ts)                                                                           |
+| Cooldown por mesa                | dois pedidos seguidos da mesma mesa dentro da janela são recusados (configurável)                                                    | [`tests/api-orders.test.ts`](tests/api-orders.test.ts)                                                                           |
+| Transição de status              | só transições válidas (`novo → preparando → pronto → entregue`, cancelamento com motivo)                                             | [`tests/domain.test.ts`](tests/domain.test.ts), [`tests/api-orders.test.ts`](tests/api-orders.test.ts)                           |
+| Autorização por dono (IDOR)      | rotas do painel exigem sessão e escopo do estabelecimento; dado de outro dono não vaza                                               | [`tests/api-idor.test.ts`](tests/api-idor.test.ts)                                                                               |
+| Upload de foto                   | apenas JPG/PNG/WebP, assinatura do arquivo conferida, máximo 1 MB                                                                    | [`tests/api-reports-upload-ws.test.ts`](tests/api-reports-upload-ws.test.ts)                                                     |
+| Login/recuperação de senha       | credencial errada não revela conta; token de redefinição é de uso único e expira                                                     | [`tests/api-hardening.test.ts`](tests/api-hardening.test.ts)                                                                     |
+| Rate limit em rotas sensíveis    | limite em login/cadastro/recuperação/senha e criação pública de pedido; rotas comuns não são limitadas por IP de Wi-Fi compartilhado | [`tests/api-hardening.test.ts`](tests/api-hardening.test.ts)                                                                     |
+| Pagamento calculado no servidor  | total/pago/resto recalculados no servidor; recusa valor maior que o resto e pagamento em pedido cancelado                            | [`tests/payments.test.ts`](tests/payments.test.ts)                                                                               |
+| Parcelado 2–12x                  | parcelas iguais em centavos (resto na última), 1ª paga na hora, vencimentos mensais (31/01 → 28/02)                                  | [`tests/payments.test.ts`](tests/payments.test.ts)                                                                               |
+| Baixa e estorno                  | só pendente recebe baixa; só pago é estornado (recibo mantido, marcado como estornado); cada pagamento tem código de recibo único    | [`tests/payments.test.ts`](tests/payments.test.ts)                                                                               |
+| IDOR em pagamentos e conta       | pagamento, recibo e conta da mesa de outro estabelecimento não vazam                                                                 | [`tests/payments.test.ts`](tests/payments.test.ts)                                                                               |
+| Fechamento honesto               | relatório separa receita (pedidos) de recebido (caixa) e a receber; CSV ganha `pago_centavos`/`resto_centavos`                       | [`tests/payments.test.ts`](tests/payments.test.ts), [`tests/api-reports-upload-ws.test.ts`](tests/api-reports-upload-ws.test.ts) |
 
 ## Capturas
 
@@ -120,6 +127,9 @@ Cada regra abaixo é aplicada no servidor (autoridade) e coberta por teste.
 | Landing (desktop)   | ![Landing](docs/screenshots/landing-1440.png)                     |
 | Cardápio no celular | ![Cardápio no celular](docs/screenshots/cardapio-cliente-360.png) |
 | Painel de pedidos   | ![Painel de pedidos](docs/screenshots/painel-pedidos-1440.png)    |
+| Receber pagamento   | ![Receber pagamento](docs/screenshots/pagamento-1440.png)         |
+| Recibo              | ![Recibo](docs/screenshots/recibo-1440.png)                       |
+| Conta da mesa       | ![Conta da mesa](docs/screenshots/conta-mesa-1440.png)            |
 | Cozinha (KDS)       | ![Cozinha](docs/screenshots/kds-1920.png)                         |
 | Editor de cardápio  | ![Editor de cardápio](docs/screenshots/editor-cardapio-1440.png)  |
 | Mesas e QR          | ![Mesas e QR](docs/screenshots/mesas-qr-1440.png)                 |
@@ -213,6 +223,7 @@ O Comandê guarda o mínimo para operar: conta do dono, cardápio e pedidos. O n
 
 - PWA básica (casco/ativos estáticos), sem modo offline de dados.
 - SMTP real depende de configuração do ambiente (o fluxo é coberto com transporte de log/arquivo nos testes).
+- Sem gateway de pagamento online: o Comandê registra o dinheiro que entrou no balcão, não cobra pela internet.
 - Sem multiusuário por estabelecimento (um dono por conta).
 
 ## Roteiro
@@ -222,7 +233,8 @@ O Comandê guarda o mínimo para operar: conta do dono, cardápio e pedidos. O n
 - [x] Editor de cardápio, mesas/QR, relatórios/CSV
 - [x] Conta do dono com recuperação de senha por e-mail
 - [x] Testes de domínio, integração e e2e (axe)
-- [ ] Pagamento integrado (fora do escopo atual)
+- [x] Registro de recebimento no balcão (Pix/dinheiro/cartão, parcial, parcelado, recibo) e conta da mesa
+- [ ] Gateway de pagamento online (fora do escopo atual)
 - [ ] Multiusuário/garçom por estabelecimento
 
 ## Contribuindo

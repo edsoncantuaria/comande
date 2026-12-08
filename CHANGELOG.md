@@ -2,6 +2,14 @@
 
 ## [Unreleased]
 
+- Ciclo básico fechado (pedido → preparo → entrega → pagamento → fechamento): registro de recebimento no balcão com Pix, dinheiro, cartão de débito ou crédito; modos integral, metade, valor livre e parcelado de 2 a 12x (1ª parcela paga na hora, demais a vencer com vencimento mensal ajustado ao fim do mês).
+- Pagamentos com baixa de parcela pendente, estorno de pagamento pago (recibo mantido e marcado como estornado) e recibo com código único (RCB-000000) e impressão dedicada (`@media print`).
+- Conta da mesa: em aberto por mesa (resto a pagar, não o total bruto), modal com os pedidos da mesa e recebimento por pedido; pedido entregue e quitado sai da conta.
+- Pedido de balcão/retirada criado pelo painel: origem, cliente opcional, busca de itens do cardápio, quantidade, observação e total ao vivo (total final sempre recalculado no servidor).
+- Relatórios do fechamento: métricas "Recebido no período" (caixa) e "A receber" separadas da receita de pedidos, seção "Parcelas a vencer" (até 20, por ordem de vencimento) e CSV com as colunas `pago_centavos` e `resto_centavos`.
+- Acompanhamento do cliente mostra a situação do pagamento em leitura ("Pago ✓" / "Falta pagar R$ X" / "Pago R$ Y de R$ Z") — o pagamento segue sendo feito no balcão.
+- Novos testes: `tests/payments.test.ts` (domínio de parcelamento, API de pagamentos, baixa, estorno, recibo, IDOR, conta da mesa, relatório e CSV) e `e2e/pagamento.spec.ts` (ciclo completo com axe e sem erro de console).
+- Capturas novas: `pagamento-1440.png`, `recibo-1440.png` e `conta-mesa-1440.png`; `preview.gif` regenerado.
 - Redesign completo "Azulejo & Feira" (tema claro) e "Azulejo da Noite" (cozinha KDS): paleta turquesa/tangerina/manteiga/goiaba, padrões SVG de azulejo, novo logo monograma C, ícones PWA e OG atualizados.
 - Tipografia migrada para `@fontsource-variable/fraunces` (latin + latin-ext) e `@fontsource/nunito` (pesos 500–800) self-hosted.
 - Sistema de componentes reutilizáveis em `src/web/ui/` (`Button`, `Field`, `PriceTag`, `Skeleton`, `EmptyState`, `StatusBadge`, `RailNav`, `Icons`) e estilos modulares em `src/web/styles/`.

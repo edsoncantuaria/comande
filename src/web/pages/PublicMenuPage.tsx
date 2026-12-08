@@ -5,11 +5,10 @@ import { BagPanel } from "../features/menu/BagPanel";
 import { CartSheet } from "../features/menu/CartSheet";
 import { CheckoutSheet } from "../features/menu/CheckoutSheet";
 import { ItemSheet } from "../features/menu/ItemSheet";
-import { MenuCard } from "../features/menu/MenuCard";
+import { MenuCategoryList } from "../features/menu/MenuCategoryList";
 import { api, ApiError } from "../lib/api";
 import type { CartItem, MenuItem, MenuPayload } from "../lib/menu-types";
 import { flyPlateToBag, useReducedMotion } from "../lib/motion";
-import { EmptyState } from "../ui/EmptyState";
 import { CardSkeletonList } from "../ui/Skeleton";
 
 export function PublicMenuPage() {
@@ -206,40 +205,12 @@ export function PublicMenuPage() {
       )}
 
       <main id="conteudo" className="wrap menu-layout">
-        <div>
-          {visibleCategories.length === 0 ? (
-            <EmptyState
-              title="Cardápio em preparo"
-              description="O cardápio ainda não foi publicado."
-            />
-          ) : (
-            visibleCategories.map((cat, idx) => {
-              const items = cat.items.filter((i) => i.available);
-              return (
-                <section key={cat.id} id={`cat-${cat.id}`} className="menu-cat-section">
-                  {idx > 0 && <div className="tile-divider" aria-hidden="true" />}
-                  <div className="menu-cat-head">
-                    <h2>{cat.name}</h2>
-                    <span className="pill-kicker pill-kicker--soft">
-                      {items.length} {items.length === 1 ? "item" : "itens"}
-                    </span>
-                  </div>
-                  <div className="menu-items-grid">
-                    {items.map((item) => (
-                      <MenuCard
-                        key={item.id}
-                        item={item}
-                        canOrder={canOrder}
-                        onOpenSheet={setSelected}
-                        onQuickAdd={handleQuickAdd}
-                      />
-                    ))}
-                  </div>
-                </section>
-              );
-            })
-          )}
-        </div>
+        <MenuCategoryList
+          categories={visibleCategories}
+          canOrder={canOrder}
+          onOpenSheet={setSelected}
+          onQuickAdd={handleQuickAdd}
+        />
 
         <BagPanel
           cart={cart}

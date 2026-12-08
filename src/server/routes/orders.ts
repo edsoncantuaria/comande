@@ -17,6 +17,8 @@ import {
   type GroupDef,
 } from "../domain/pricing.js";
 import { makePublicToken } from "../lib/auth.js";
+import { loadOrderPaymentData, type MappedPayment } from "../lib/payment-helpers.js";
+import type { PaymentSummary } from "../domain/payments.js";
 
 const createCounterOrderSchema = z.object({
   origin: z.enum(["balcao", "retirada"]),
@@ -40,10 +42,11 @@ const statusSchema = z.object({
   cancelReason: z.string().trim().max(200).optional(),
 });
 
-function mapOrder(
+export function mapOrder(
   row: Record<string, unknown>,
   items: Array<Record<string, unknown>>,
   tableName: string | null,
+  paymentData?: { payments: MappedPayment[]; paymentSummary: PaymentSummary },
 ) {
   return {
     id: row.id,
@@ -62,6 +65,9 @@ function mapOrder(
     canceledAt: row.canceled_at ?? null,
     cancelReason: row.cancel_reason ?? null,
     tableName,
+    ...(paymentData
+      ? { paymentSummary: paymentData.paymentSummary, payments: paymentData.payments }
+      : {}),
     items: items.map((it) => {
       let options: unknown[] = [];
       try {
@@ -83,10 +89,22 @@ function mapOrder(
   };
 }
 
-function loadItems(db: import("../db/database.js").Db, orderId: number) {
+export function loadItems(db: import("../db/database.js").Db, orderId: number) {
   return db
     .prepare("SELECT * FROM order_items WHERE order_id = ? ORDER BY id ASC")
     .all(orderId) as Array<Record<string, unknown>>;
+}
+
+export function loadMappedOrder(db: import("../db/database.js").Db, orderId: number) {
+  const row = db
+    .prepare(
+      `SELECT o.*, t.name as table_name FROM orders o LEFT JOIN tables t ON t.id = o.table_id WHERE o.id = ?`,
+    )
+    .get(orderId) as Record<string, unknown> | undefined;
+  if (!row) return null;
+  const items = loadItems(db, orderId);
+  const paymentData = loadOrderPaymentData(db, orderId, Number(row.total_cents));
+  return mapOrder(row, items, (row.table_name as string | null) ?? null, paymentData);
 }
 
 export function registerOrderRoutes(app: FastifyInstance): void {
@@ -125,8 +143,10 @@ export function registerOrderRoutes(app: FastifyInstance): void {
       .all(...params) as Array<Record<string, unknown>>;
 
     const orders = rows.map((row) => {
-      const items = loadItems(db, Number(row.id));
-      return mapOrder(row, items, (row.table_name as string | null) ?? null);
+      const orderId = Number(row.id);
+      const items = loadItems(db, orderId);
+      const paymentData = loadOrderPaymentData(db, orderId, Number(row.total_cents));
+      return mapOrder(row, items, (row.table_name as string | null) ?? null, paymentData);
     });
     return { orders };
   });
@@ -140,7 +160,15 @@ export function registerOrderRoutes(app: FastifyInstance): void {
       )
       .get(id, establishmentId) as Record<string, unknown> | undefined;
     if (!row) throw notFound("Pedido não encontrado.");
-    return { order: mapOrder(row, loadItems(db, id), (row.table_name as string | null) ?? null) };
+    const paymentData = loadOrderPaymentData(db, id, Number(row.total_cents));
+    return {
+      order: mapOrder(
+        row,
+        loadItems(db, id),
+        (row.table_name as string | null) ?? null,
+        paymentData,
+      ),
+    };
   });
 
   app.post("/api/orders", async (req, reply) => {
@@ -322,7 +350,8 @@ export function registerOrderRoutes(app: FastifyInstance): void {
       string,
       unknown
     >;
-    const payload = mapOrder(orderRow, loadItems(db, result.orderId), null);
+    const paymentData = loadOrderPaymentData(db, result.orderId, Number(orderRow.total_cents));
+    const payload = mapOrder(orderRow, loadItems(db, result.orderId), null, paymentData);
     app.deps.wsHub.publishToEstablishment(establishmentId, {
       type: "pedido.criado",
       order: payload,
@@ -374,10 +403,12 @@ export function registerOrderRoutes(app: FastifyInstance): void {
         `SELECT o.*, t.name as table_name FROM orders o LEFT JOIN tables t ON t.id = o.table_id WHERE o.id = ?`,
       )
       .get(id) as Record<string, unknown>;
+    const paymentData = loadOrderPaymentData(db, id, Number(updated.total_cents));
     const payload = mapOrder(
       updated,
       loadItems(db, id),
       (updated.table_name as string | null) ?? null,
+      paymentData,
     );
 
     app.deps.wsHub.publishToEstablishment(establishmentId, {

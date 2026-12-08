@@ -1,4 +1,4 @@
-import { formatDailyNumber, formatTimeAgo } from "../../lib/format";
+import { formatBRL, formatDailyNumber, formatTimeAgo } from "../../lib/format";
 import { Button } from "../../ui/Button";
 import { IconArrowRight, IconCheck, IconClock } from "../../ui/Icons";
 import { PriceTag } from "../../ui/PriceTag";
@@ -10,9 +10,16 @@ interface OrderCardProps {
   busy: boolean;
   onMove: (order: Order, next: OrderStatus) => void;
   onCancel: (order: Order) => void;
+  onPay: (order: Order) => void;
 }
 
-export function OrderCard({ order, isNew, busy, onMove, onCancel }: OrderCardProps) {
+export function OrderCard({ order, isNew, busy, onMove, onCancel, onPay }: OrderCardProps) {
+  const pay = order.paymentSummary ?? {
+    totalCents: order.totalCents,
+    paidCents: 0,
+    remainingCents: order.totalCents,
+    status: "pendente" as const,
+  };
   const nextAction: {
     status: OrderStatus;
     label: string;
@@ -83,8 +90,32 @@ export function OrderCard({ order, isNew, busy, onMove, onCancel }: OrderCardPro
       </div>
 
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <PriceTag cents={order.totalCents} className="text-lg" />
-        <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2">
+          <PriceTag cents={order.totalCents} className="text-lg" />
+          {order.status !== "cancelado" && (
+            <span
+              className={`tag-tile tabular-nums ${
+                pay.status === "pago"
+                  ? "tag-tile--teal"
+                  : pay.status === "parcial"
+                    ? "tag-tile--butter"
+                    : "tag-tile--guava"
+              }`}
+            >
+              {pay.status === "pago"
+                ? "Pago"
+                : pay.status === "parcial"
+                  ? `Parcial · ${formatBRL(pay.paidCents)} pagos`
+                  : `Falta ${formatBRL(pay.remainingCents)}`}
+            </span>
+          )}
+        </div>
+        <div className="flex flex-wrap items-center gap-2">
+          {order.status !== "cancelado" && (
+            <Button variant="ghost" size="sm" disabled={busy} onClick={() => onPay(order)}>
+              Receber
+            </Button>
+          )}
           <Button variant="wavy-danger" size="sm" disabled={busy} onClick={() => onCancel(order)}>
             Cancelar
           </Button>

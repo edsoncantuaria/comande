@@ -132,10 +132,58 @@ async function main() {
     await page.waitForURL("**/painel**");
     await page.waitForTimeout(500);
 
+    // Cria pedidos reais na demo para capturas de pagamento, recibo, conta da mesa e relatórios
+    const tablesRes = await context.request.get(`${baseURL}/api/tables`);
+    const tablesData = (await tablesRes.json()) as {
+      tables: Array<{ code: string; name: string }>;
+    };
+    const mesa01 = tablesData.tables.find((t) => t.name === "Mesa 01") ?? tablesData.tables[0]!;
+    const menuRes = await context.request.get(`${baseURL}/api/menu`);
+    const menuData = (await menuRes.json()) as {
+      categories: Array<{
+        items: Array<{
+          id: number;
+          name: string;
+          available: boolean;
+          optionGroups: Array<{ minChoices: number; options: Array<{ id: number }> }>;
+        }>;
+      }>;
+    };
+    const allItems = menuData.categories.flatMap((c) => c.items).filter((i) => i.available);
+    const picanha = allItems.find((i) => i.name.includes("picanha")) ?? allItems[0]!;
+    const picanhaOpts = picanha.optionGroups.flatMap((g) =>
+      g.minChoices > 0 && g.options[0] ? [g.options[0].id] : [],
+    );
+    const batata = allItems.find((i) => i.name.includes("Batata")) ?? allItems[1] ?? allItems[0]!;
+    const mesaOrderRes = await context.request.post(
+      `${baseURL}/api/public/c/cantina-do-largo/m/${mesa01.code}/orders`,
+      {
+        data: {
+          customerName: "Mariana",
+          items: [
+            { menuItemId: picanha.id, quantity: 2, selectedOptionIds: picanhaOpts },
+            { menuItemId: batata.id, quantity: 1, selectedOptionIds: [] },
+          ],
+        },
+      },
+    );
+    const mesaOrder = (await mesaOrderRes.json()) as { order: { id: number } };
+    await context.request.post(`${baseURL}/api/orders/${mesaOrder.order.id}/payments`, {
+      data: { method: "pix", mode: "parcelado", installments: 3 },
+    });
+
     // Panel pages
     await page.goto(`${baseURL}/painel`, { waitUntil: "networkidle" });
     await page.waitForTimeout(500);
     await snap(page, "painel-pedidos-1440.png");
+
+    // PaymentSheet aberto num pedido com pagamento parcial + Recibo
+    await page.getByRole("button", { name: "Receber" }).first().click();
+    await page.waitForTimeout(400);
+    await snap(page, "pagamento-1440.png");
+    await page.getByRole("button", { name: "Ver recibo" }).first().click();
+    await page.waitForTimeout(400);
+    await snap(page, "recibo-1440.png");
 
     await page.goto(`${baseURL}/painel/cardapio`, { waitUntil: "networkidle" });
     await page.waitForTimeout(500);
@@ -144,6 +192,11 @@ async function main() {
     await page.goto(`${baseURL}/painel/mesas`, { waitUntil: "networkidle" });
     await page.waitForTimeout(500);
     await snap(page, "mesas-qr-1440.png");
+
+    // Conta da mesa aberta
+    await page.getByRole("button", { name: "Ver conta" }).first().click();
+    await page.waitForTimeout(400);
+    await snap(page, "conta-mesa-1440.png");
 
     await page.goto(`${baseURL}/painel/relatorios`, { waitUntil: "networkidle" });
     await page.waitForTimeout(500);

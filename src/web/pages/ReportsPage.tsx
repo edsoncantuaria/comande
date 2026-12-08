@@ -1,15 +1,33 @@
 import { useCallback, useEffect, useState } from "react";
+import { formatDateBR } from "../features/orders/order-types";
 import { api, ApiError } from "../lib/api";
-import { formatBRL, formatMinutes, statusLabel, todayKey } from "../lib/format";
+import { formatBRL, formatDailyNumber, formatMinutes, statusLabel, todayKey } from "../lib/format";
 import { Button } from "../ui/Button";
 import { EmptyState } from "../ui/EmptyState";
 import { Field, Input } from "../ui/Field";
+import { InfoTip } from "../ui/InfoTip";
 import { CardSkeletonList } from "../ui/Skeleton";
+
+interface PendingInstallment {
+  id: number;
+  orderId: number;
+  dailyNumber: number;
+  customerName: string | null;
+  tableName: string | null;
+  method: string;
+  installmentNumber: number | null;
+  installmentsTotal: number | null;
+  dueDate: string | null;
+  amountCents: number;
+}
 
 interface Summary {
   period: { from: string; to: string };
   totalOrders: number;
   revenueCents: number;
+  receivedCents: number;
+  toReceiveCents: number;
+  paidOrdersCount: number;
   avgTicketCents: number;
   avgReadyMinutes: number | null;
   statusCounts: {
@@ -19,6 +37,7 @@ interface Summary {
     entregue: number;
     cancelado: number;
   };
+  pendingInstallments: PendingInstallment[];
   topItems: Array<{ name: string; quantity: number; totalCents: number }>;
 }
 
@@ -96,9 +115,20 @@ export function ReportsPage() {
       ) : (
         data && (
           <div className="grid gap-5">
-            <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+            <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
               <Metric label="Pedidos" value={String(data.totalOrders)} tone="butter" />
-              <Metric label="Receita" value={formatBRL(data.revenueCents)} tone="teal" />
+              <Metric
+                label="Receita (pedidos)"
+                value={formatBRL(data.revenueCents)}
+                tone="soft"
+                tip="Receita soma o total dos pedidos do período; Recebido soma o que entrou no caixa no período."
+              />
+              <Metric
+                label="Recebido no período"
+                value={formatBRL(data.receivedCents ?? 0)}
+                tone="teal"
+              />
+              <Metric label="A receber" value={formatBRL(data.toReceiveCents ?? 0)} tone="butter" />
               <Metric label="Ticket médio" value={formatBRL(data.avgTicketCents)} tone="soft" />
               <Metric
                 label="Tempo médio até pronto"
@@ -106,6 +136,41 @@ export function ReportsPage() {
                 tone="soft"
               />
             </div>
+
+            <section className="plate p-5">
+              <h2 className="font-display text-xl mb-4">Parcelas a vencer</h2>
+              {!data.pendingInstallments || data.pendingInstallments.length === 0 ? (
+                <EmptyState
+                  title="Nenhuma parcela a vencer"
+                  description="Quando houver pagamentos parcelados pendentes, eles aparecem aqui por ordem de vencimento."
+                />
+              ) : (
+                <div className="grid gap-2.5">
+                  {data.pendingInstallments.map((item) => (
+                    <div
+                      key={item.id}
+                      className="p-3.5 rounded-xl bg-[var(--bg-tile)] border border-[var(--border-soft)] flex flex-wrap items-center justify-between gap-2 text-sm"
+                    >
+                      <div>
+                        <p className="font-extrabold text-[var(--ink)] tabular-nums">
+                          {formatDailyNumber(item.dailyNumber)} ·{" "}
+                          {item.tableName || item.customerName || "Balcão"}
+                        </p>
+                        <p className="text-xs font-bold text-[var(--ink-muted)] tabular-nums">
+                          {item.installmentNumber !== null && item.installmentsTotal !== null
+                            ? `Parcela ${item.installmentNumber}/${item.installmentsTotal}`
+                            : "Parcela"}{" "}
+                          · Vencimento {formatDateBR(item.dueDate)}
+                        </p>
+                      </div>
+                      <span className="font-display text-lg font-black tabular-nums text-[var(--ink)]">
+                        {formatBRL(item.amountCents)}
+                      </span>
+                    </div>
+                  ))}
+                </div>
+              )}
+            </section>
 
             <div className="grid gap-5 lg:grid-cols-2">
               <section className="plate p-5">
@@ -183,10 +248,12 @@ function Metric({
   label,
   value,
   tone,
+  tip,
 }: {
   label: string;
   value: string;
   tone: "butter" | "teal" | "soft";
+  tip?: string;
 }) {
   const bg =
     tone === "butter"
@@ -196,7 +263,10 @@ function Metric({
         : "var(--surface)";
   return (
     <div className="plate p-5" style={{ background: bg }}>
-      <p className="text-xs font-extrabold text-[var(--ink-muted)] mb-2">{label}</p>
+      <div className="flex items-center gap-1.5 mb-2">
+        <p className="text-xs font-extrabold text-[var(--ink-muted)] m-0">{label}</p>
+        {tip && <InfoTip label={`Sobre ${label}`} text={tip} />}
+      </div>
       <p className="font-display text-2xl sm:text-3xl font-black text-[var(--ink)] tabular-nums">
         {value}
       </p>

@@ -18,12 +18,20 @@ interface OrderItem {
   options: Array<{ groupName: string; optionName: string; priceCents: number }>;
 }
 
+interface PaymentSummary {
+  totalCents: number;
+  paidCents: number;
+  remainingCents: number;
+  status: "pendente" | "parcial" | "pago";
+}
+
 interface Order {
   dailyNumber: number;
   status: OrderStatus;
   customerName: string | null;
   note: string | null;
   totalCents: number;
+  paymentSummary?: PaymentSummary;
   cancelReason: string | null;
   tableName: string | null;
   items: OrderItem[];
@@ -245,6 +253,37 @@ export function OrderTrackingPage() {
             <span className="font-bold text-[var(--ink-muted)]">Total</span>
             <PriceTag cents={order.totalCents} className="text-2xl" />
           </div>
+          {!canceled && (
+            <div className="mt-3 pt-3 border-t border-dashed border-[var(--border-soft)] flex flex-wrap items-center justify-between gap-2 text-sm">
+              {(() => {
+                const pay = order.paymentSummary ?? {
+                  totalCents: order.totalCents,
+                  paidCents: 0,
+                  remainingCents: order.totalCents,
+                  status: "pendente" as const,
+                };
+                if (pay.remainingCents === 0) {
+                  return <span className="tag-tile tag-tile--teal">Pago ✓</span>;
+                }
+                if (pay.paidCents > 0) {
+                  return (
+                    <span className="font-bold text-[var(--ink)] tabular-nums">
+                      Pago {formatBRL(pay.paidCents)} de {formatBRL(pay.totalCents)} · Falta pagar{" "}
+                      {formatBRL(pay.remainingCents)}
+                    </span>
+                  );
+                }
+                return (
+                  <span className="font-bold text-[var(--ink)] tabular-nums">
+                    Falta pagar {formatBRL(pay.remainingCents)}
+                  </span>
+                );
+              })()}
+              <span className="text-xs text-[var(--ink-muted)]">
+                O pagamento é feito no balcão.
+              </span>
+            </div>
+          )}
         </section>
       </main>
     </div>

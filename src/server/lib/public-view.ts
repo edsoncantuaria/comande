@@ -1,4 +1,5 @@
 import type { Db } from "../db/database.js";
+import type { PaymentSummary } from "../domain/payments.js";
 
 export function getEstBySlug(db: Db, slug: string) {
   return db.prepare("SELECT * FROM establishments WHERE slug = ?").get(slug) as
@@ -86,6 +87,7 @@ export function loadPublicMenu(db: Db, establishmentId: number) {
 export function mapOrderForPublic(
   row: Record<string, unknown>,
   items: Array<Record<string, unknown>>,
+  paymentSummary?: PaymentSummary,
 ) {
   return {
     id: row.id,
@@ -95,6 +97,7 @@ export function mapOrderForPublic(
     customerName: row.customer_name ?? null,
     note: row.note ?? null,
     totalCents: row.total_cents,
+    ...(paymentSummary ? { paymentSummary } : {}),
     createdAt: row.created_at,
     preparingAt: row.preparing_at ?? null,
     readyAt: row.ready_at ?? null,

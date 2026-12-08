@@ -2,17 +2,19 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import { Modal } from "../components/Modal";
 import { useToast } from "../components/Toast";
+import { CounterOrderSheet } from "../features/orders/CounterOrderSheet";
+import { DeliveredSection } from "../features/orders/DeliveredSection";
 import { OrderCard } from "../features/orders/OrderCard";
 import { ORDER_COLUMNS, type Order, type OrderStatus } from "../features/orders/order-types";
+import { PaymentSheet } from "../features/orders/PaymentSheet";
 import { api, ApiError } from "../lib/api";
 import { useAuth } from "../lib/auth";
-import { formatBRL, formatDailyNumber, statusLabel } from "../lib/format";
 import { useReducedMotion, withViewTransition } from "../lib/motion";
 import { useWs } from "../lib/useWs";
 import { Button } from "../ui/Button";
 import { EmptyState } from "../ui/EmptyState";
 import { Field, Input } from "../ui/Field";
-import { IconArrowRight, IconBell, IconCheck, IconFlame } from "../ui/Icons";
+import { IconArrowRight, IconBell, IconCheck, IconFlame, IconPlus } from "../ui/Icons";
 import { CardSkeletonList } from "../ui/Skeleton";
 import { ConnectionPill } from "../ui/StatusBadge";
 
@@ -25,6 +27,8 @@ export function OrdersPage() {
   const [error, setError] = useState<string | null>(null);
   const [cancelTarget, setCancelTarget] = useState<Order | null>(null);
   const [cancelReason, setCancelReason] = useState("");
+  const [paymentTarget, setPaymentTarget] = useState<Order | null>(null);
+  const [newOrderOpen, setNewOrderOpen] = useState(false);
   const [busyId, setBusyId] = useState<number | null>(null);
   const [showDelivered, setShowDelivered] = useState(false);
   const [enteredIds, setEnteredIds] = useState<Set<number>>(new Set());
@@ -138,6 +142,10 @@ export function OrdersPage() {
 
         <div className="flex flex-wrap items-center gap-3">
           <ConnectionPill status={wsStatus} />
+          <Button size="sm" onClick={() => setNewOrderOpen(true)}>
+            <IconPlus size={16} />
+            Novo pedido
+          </Button>
           <label className="check-row px-3.5 rounded-full bg-[var(--surface)] border border-[var(--border-soft)] text-sm">
             <input
               type="checkbox"
@@ -199,6 +207,7 @@ export function OrdersPage() {
                           isNew={enteredIds.has(order.id)}
                           busy={busyId === order.id}
                           onMove={(o, s) => void move(o, s)}
+                          onPay={setPaymentTarget}
                           onCancel={(o) => {
                             setCancelTarget(o);
                             setCancelReason("");
@@ -212,28 +221,7 @@ export function OrdersPage() {
             })}
           </div>
 
-          {showDelivered && delivered.length > 0 && (
-            <section className="mt-8">
-              <h2 className="font-display text-2xl mb-4">Entregues e cancelados</h2>
-              <div className="grid gap-3 md:grid-cols-2 lg:grid-cols-3">
-                {delivered.map((o) => (
-                  <div key={o.id} className="plate p-4 flex items-center justify-between gap-3">
-                    <div>
-                      <p className="font-display font-extrabold text-lg tabular-nums">
-                        {formatDailyNumber(o.dailyNumber)} ·{" "}
-                        {o.tableName || o.customerName || "Pedido"}
-                      </p>
-                      <p className="text-xs font-bold text-[var(--ink-muted)]">
-                        {statusLabel(o.status)}
-                        {o.cancelReason ? ` — ${o.cancelReason}` : ""}
-                      </p>
-                    </div>
-                    <span className="font-extrabold tabular-nums">{formatBRL(o.totalCents)}</span>
-                  </div>
-                ))}
-              </div>
-            </section>
-          )}
+          {showDelivered && <DeliveredSection orders={delivered} onPay={setPaymentTarget} />}
         </>
       )}
 
@@ -270,6 +258,26 @@ export function OrdersPage() {
           />
         </Field>
       </Modal>
+      <CounterOrderSheet
+        open={newOrderOpen}
+        onClose={() => setNewOrderOpen(false)}
+        onCreated={() => void load()}
+      />
+
+      <PaymentSheet
+        order={paymentTarget}
+        onClose={() => {
+          setPaymentTarget(null);
+          void load();
+        }}
+        onUpdated={(updated) => {
+          if (updated) {
+            setPaymentTarget(updated);
+            setOrders((prev) => prev.map((o) => (o.id === updated.id ? updated : o)));
+          }
+          void load();
+        }}
+      />
     </div>
   );
 }

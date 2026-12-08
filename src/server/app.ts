@@ -16,6 +16,7 @@ import { registerEstablishmentRoutes } from "./routes/establishment.js";
 import { registerMenuRoutes } from "./routes/menu.js";
 import { registerTableRoutes } from "./routes/tables.js";
 import { registerOrderRoutes } from "./routes/orders.js";
+import { registerPaymentRoutes } from "./routes/payments.js";
 import { registerPublicRoutes } from "./routes/public.js";
 import { registerReportRoutes } from "./routes/reports.js";
 import { registerUploadRoutes } from "./routes/uploads.js";
@@ -233,6 +234,7 @@ export async function buildApp(config: AppConfig): Promise<FastifyInstance> {
   registerMenuRoutes(app);
   registerTableRoutes(app);
   registerOrderRoutes(app);
+  registerPaymentRoutes(app);
   registerPublicRoutes(app);
   registerReportRoutes(app);
   registerUploadRoutes(app);

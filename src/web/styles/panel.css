@@ -323,4 +323,28 @@
     box-shadow: none !important;
     background: #ffffff !important;
   }
+
+  body.printing-receipt .panel-shell,
+  body.printing-receipt .modal-header,
+  body.printing-receipt .toast-stack {
+    display: none !important;
+  }
+
+  body.printing-receipt .modal-backdrop {
+    position: static !important;
+    background: #ffffff !important;
+    padding: 0 !important;
+  }
+
+  body.printing-receipt .modal-panel {
+    box-shadow: none !important;
+    border: none !important;
+    max-width: 100% !important;
+    max-height: none !important;
+    overflow: visible !important;
+  }
+
+  body.printing-receipt .modal-body > :not(.receipt-print-area) {
+    display: none !important;
+  }
 }

@@ -2,8 +2,10 @@ import { FormEvent, useCallback, useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { Modal } from "../components/Modal";
 import { useToast } from "../components/Toast";
+import { TableAccountModal } from "../features/tables/TableAccountModal";
 import { api, ApiError } from "../lib/api";
 import { useAuth } from "../lib/auth";
+import { formatBRL } from "../lib/format";
 import { Button } from "../ui/Button";
 import { EmptyState } from "../ui/EmptyState";
 import { Field, Input } from "../ui/Field";
@@ -16,6 +18,8 @@ interface Table {
   code: string;
   active: boolean;
   url: string;
+  openOrdersCount?: number;
+  openTotalCents?: number;
 }
 
 export function TablesPage() {
@@ -26,6 +30,7 @@ export function TablesPage() {
   const [name, setName] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [deleteTarget, setDeleteTarget] = useState<Table | null>(null);
+  const [accountTarget, setAccountTarget] = useState<Table | null>(null);
 
   const load = useCallback(async () => {
     try {
@@ -149,6 +154,16 @@ export function TablesPage() {
             <article key={table.id} className="plate p-5 grid gap-4">
               <div>
                 <h2 className="font-display text-xl text-[var(--ink)]">{table.name}</h2>
+                <p className="text-xs font-extrabold mt-1 tabular-nums">
+                  {(table.openOrdersCount ?? 0) > 0 ? (
+                    <span className="text-[var(--teal-deep)]">
+                      Em aberto: {formatBRL(table.openTotalCents ?? 0)} · {table.openOrdersCount}{" "}
+                      {table.openOrdersCount === 1 ? "pedido" : "pedidos"}
+                    </span>
+                  ) : (
+                    <span className="text-[var(--ink-muted)]">Conta zerada</span>
+                  )}
+                </p>
                 <p className="text-xs text-[var(--ink-muted)] mt-1 break-all">{table.url}</p>
               </div>
               <div className="p-4 rounded-2xl bg-[var(--bg-tile)] border border-[var(--border-soft)] grid place-items-center">
@@ -161,6 +176,9 @@ export function TablesPage() {
                 />
               </div>
               <div className="flex flex-wrap items-center gap-2">
+                <Button variant="butter" size="sm" onClick={() => setAccountTarget(table)}>
+                  Ver conta
+                </Button>
                 <a
                   className="btn btn--teal btn--sm"
                   href={table.url}
@@ -202,6 +220,12 @@ export function TablesPage() {
           O QR antigo deixará de funcionar.
         </p>
       </Modal>
+      <TableAccountModal
+        tableId={accountTarget?.id ?? null}
+        tableName={accountTarget?.name ?? ""}
+        onClose={() => setAccountTarget(null)}
+        onChanged={() => void load()}
+      />
     </div>
   );
 }

@@ -306,7 +306,7 @@ describe("relatório e CSV", () => {
     expect(body.charCodeAt(0)).toBe(0xfeff); // BOM
     const lines = body.slice(1).split("\n");
     expect(lines[0]).toBe(
-      "numero;data;criado_em;status;origem;mesa;cliente;total_centavos;total_reais;motivo_cancelamento",
+      "numero;data;criado_em;status;origem;mesa;cliente;total_centavos;total_reais;pago_centavos;resto_centavos;motivo_cancelamento",
     );
     // tem linha do pedido com valor em centavos e reais (vírgula decimal)
     expect(body).toContain(";1234;12,34;");
@@ -315,7 +315,7 @@ describe("relatório e CSV", () => {
     // estrutura: header + 1 registro (com quebra de linha embutida no campo citado) + quebra final
     const allLines = body.slice(1).split("\n");
     expect(allLines[0]).toBe(
-      "numero;data;criado_em;status;origem;mesa;cliente;total_centavos;total_reais;motivo_cancelamento",
+      "numero;data;criado_em;status;origem;mesa;cliente;total_centavos;total_reais;pago_centavos;resto_centavos;motivo_cancelamento",
     );
     expect(allLines[allLines.length - 1]).toBe(""); // termina com \n
     vi.useRealTimers();

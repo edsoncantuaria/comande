@@ -12,6 +12,8 @@ import {
 } from "../domain/pricing.js";
 import { makePublicToken } from "../lib/auth.js";
 import { getEstBySlug, mapOrderForPublic } from "../lib/public-view.js";
+import { loadOrderPaymentData } from "../lib/payment-helpers.js";
+import { summarizePayments } from "../domain/payments.js";
 
 const createOrderSchema = z.object({
   customerName: z.string().trim().max(80).optional().default(""),
@@ -258,8 +260,9 @@ export function registerPublicOrderRoutes(app: FastifyInstance): void {
       const itemRows = db
         .prepare("SELECT * FROM order_items WHERE order_id = ? ORDER BY id ASC")
         .all(result.orderId) as Array<Record<string, unknown>>;
-      const payload = mapOrderForPublic(orderRow, itemRows);
-      const full = { ...payload, tableName: String(table.name) };
+      const paymentSummary = summarizePayments(Number(orderRow.total_cents), []);
+      const payload = mapOrderForPublic(orderRow, itemRows, paymentSummary);
+      const full = { ...payload, tableName: String(table.name), payments: [] };
 
       app.deps.wsHub.publishToEstablishment(Number(est.id), { type: "pedido.criado", order: full });
       app.deps.wsHub.publishToOrder(publicToken, { type: "pedido.atualizado", order: payload });
@@ -287,9 +290,14 @@ export function registerPublicOrderRoutes(app: FastifyInstance): void {
           | Record<string, unknown>
           | undefined)
       : undefined;
+    const { paymentSummary } = loadOrderPaymentData(
+      db,
+      Number(order.id),
+      Number(order.total_cents),
+    );
     return {
       order: {
-        ...mapOrderForPublic(order, items),
+        ...mapOrderForPublic(order, items, paymentSummary),
         publicToken: token,
         tableName: table ? String(table.name) : null,
       },
