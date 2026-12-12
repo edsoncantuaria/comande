@@ -2,13 +2,13 @@ import { test, expect } from "@playwright/test";
 
 test("landing: SEO, links e assinatura respeitam reduced-motion", async ({ page, request }) => {
   await page.goto("/");
-  await expect(page).toHaveTitle(/Comandê/);
+  await expect(page).toHaveTitle(/Azrik/);
 
   const description = page.locator('meta[name="description"]');
   await expect(description).toHaveAttribute("content", /cardápio digital/i);
-  await expect(page.locator('meta[property="og:title"]')).toHaveAttribute("content", /Comandê/);
+  await expect(page.locator('meta[property="og:title"]')).toHaveAttribute("content", /Azrik/);
   await expect(page.locator('meta[property="og:image"]')).toHaveAttribute("content", /og\.png/);
-  await expect(page.locator('link[rel="canonical"]')).toHaveAttribute("href", /comande/);
+  await expect(page.locator('link[rel="canonical"]')).toHaveAttribute("href", /azrik/);
 
   // assinatura anima sem reduced-motion
   const signature = page.locator('[data-signature="ticket"]');

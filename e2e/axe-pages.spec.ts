@@ -17,7 +17,7 @@ test.describe("acessibilidade e layout das telas públicas", () => {
       const page = await context.newPage();
 
       const routes = [
-        { url: "/", heading: /comanda|Comandê/i },
+        { url: "/", heading: /azrik/i },
         { url: "/entrar", heading: /Entrar/i },
         { url: "/criar-conta", heading: /Criar conta/i },
         { url: "/esqueci-senha", heading: /Esqueci a senha|Recuperar/i },
@@ -54,7 +54,7 @@ test.describe("acessibilidade e layout do fluxo do cliente", () => {
 
       // pega mesa demo via API
       const demoLogin = await context.request.post(`${baseURL}/api/auth/login`, {
-        data: { email: "demo@comande.local", password: "comande123" },
+        data: { email: "demo@azrik.local", password: "azrik123" },
       });
       expect(demoLogin.ok()).toBeTruthy();
       const tablesRes = await context.request.get(`${baseURL}/api/tables`);

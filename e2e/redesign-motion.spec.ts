@@ -12,7 +12,7 @@ test("cardápio: sacola animada atualiza total ao adicionar item rápido", async
   const page = await context.newPage();
 
   const login = await context.request.post(`${baseURL}/api/auth/login`, {
-    data: { email: "demo@comande.local", password: "comande123" },
+    data: { email: "demo@azrik.local", password: "azrik123" },
   });
   expect(login.ok()).toBeTruthy();
   const tablesRes = await context.request.get(`${baseURL}/api/tables`);
@@ -48,7 +48,7 @@ test("cardápio: reduced-motion atualiza sacola imediatamente sem animação", a
   const page = await context.newPage();
 
   const login = await context.request.post(`${baseURL}/api/auth/login`, {
-    data: { email: "demo@comande.local", password: "comande123" },
+    data: { email: "demo@azrik.local", password: "azrik123" },
   });
   expect(login.ok()).toBeTruthy();
   const tablesRes = await context.request.get(`${baseURL}/api/tables`);

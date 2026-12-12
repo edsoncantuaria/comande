@@ -158,7 +158,7 @@ test("casa fechada mostra aviso ao cliente", async ({ browser, baseURL }) => {
     locale: "pt-BR",
   });
   const page = await context.newPage();
-  await login(page, "demo@comande.local", "comande123");
+  await login(page, "demo@azrik.local", "azrik123");
 
   try {
     // fecha a casa
@@ -222,7 +222,7 @@ test("cancelar pedido pelo modal do sistema (nunca diálogo nativo)", async ({
     await dialog.dismiss();
   });
 
-  await login(page, "demo@comande.local", "comande123");
+  await login(page, "demo@azrik.local", "azrik123");
 
   // cria pedido via API para ter o que cancelar
   const tablesRes = await context.request.get(`${baseURL}/api/tables`);

@@ -43,15 +43,15 @@ async function startServer(): Promise<ChildProcess> {
       ...process.env,
       NODE_ENV: "test",
       PORT: String(port),
-      COMANDE_DB_PATH: dbPath,
-      COMANDE_BASE_URL: baseURL,
-      COMANDE_MAIL_MODE: "log",
-      COMANDE_SESSION_SECRET: "screenshots-secret",
-      COMANDE_ORDER_COOLDOWN_SECONDS: "0",
-      COMANDE_RATE_LIMIT: "1000",
-      COMANDE_ORDER_RATE_LIMIT: "1000",
-      COMANDE_RESET_DB: "1",
-      COMANDE_SEED: "1",
+      AZRIK_DB_PATH: dbPath,
+      AZRIK_BASE_URL: baseURL,
+      AZRIK_MAIL_MODE: "log",
+      AZRIK_SESSION_SECRET: "screenshots-secret",
+      AZRIK_ORDER_COOLDOWN_SECONDS: "0",
+      AZRIK_RATE_LIMIT: "1000",
+      AZRIK_ORDER_RATE_LIMIT: "1000",
+      AZRIK_RESET_DB: "1",
+      AZRIK_SEED: "1",
     },
     stdio: ["ignore", "pipe", "pipe"],
   });
@@ -126,8 +126,8 @@ async function main() {
 
     // Login as demo
     await page.goto(`${baseURL}/entrar`, { waitUntil: "networkidle" });
-    await page.getByLabel("E-mail").fill("demo@comande.local");
-    await page.getByLabel("Senha").fill("comande123");
+    await page.getByLabel("E-mail").fill("demo@azrik.local");
+    await page.getByLabel("Senha").fill("azrik123");
     await page.getByRole("button", { name: "Entrar" }).click();
     await page.waitForURL("**/painel**");
     await page.waitForTimeout(500);

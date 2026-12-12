@@ -57,8 +57,8 @@ test("KDS: urgência muda de cor por tempo (relógio controlado)", async ({ brow
   // relógio controlado, sincronizado com o tempo real do servidor
   await page.clock.install({ time: new Date() });
   await page.goto("/entrar");
-  await page.getByLabel("E-mail").fill("demo@comande.local");
-  await page.getByLabel("Senha").fill("comande123");
+  await page.getByLabel("E-mail").fill("demo@azrik.local");
+  await page.getByLabel("Senha").fill("azrik123");
   await page.getByRole("button", { name: "Entrar" }).click();
   await page.waitForURL(/\/painel/);
   await page.goto("/cozinha");

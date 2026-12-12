@@ -37,8 +37,8 @@ async function runAxe(page: Page, contextName: string) {
 
 async function loginAsDemo(page: Page) {
   await page.goto("/entrar");
-  await page.getByLabel("E-mail").fill("demo@comande.local");
-  await page.getByLabel("Senha").fill("comande123");
+  await page.getByLabel("E-mail").fill("demo@azrik.local");
+  await page.getByLabel("Senha").fill("azrik123");
   await page.getByRole("button", { name: "Entrar" }).click();
   await page.waitForURL(/\/painel/);
 }
