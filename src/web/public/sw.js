@@ -1,4 +1,4 @@
-const CACHE = "comande-v2";
+const CACHE = "azrik-v2";
 const SHELL = "/";
 const PRECACHE = [
   SHELL,

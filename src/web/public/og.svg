@@ -1,12 +1,12 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 640" width="1280" height="640" fill="none">
   <rect width="1280" height="640" fill="#F1F8F7"/>
   <rect width="1280" height="16" fill="#0B6166"/>
-  <rect x="0" y="624" width="1280" height="16" fill="#FF7A1A"/>
+  <rect x="0" y="624" width="1280" height="16" fill="#FFD659"/>
   <g transform="translate(88, 128)">
     <path d="M6 48C6 24.804 24.804 6 48 6H82C86.418 6 90 9.582 90 14V82C90 86.418 86.418 90 82 90H14C9.582 90 6 86.418 6 82V48Z" fill="#0B6166" stroke="#06383B" stroke-width="5"/>
     <path d="M65 33C60.8 28.6 54.8 26 48 26C34.8 26 25 35.6 25 48C25 60.4 34.8 70 48 70C55 70 61.2 67 65.4 62.4" stroke="#F1F8F7" stroke-width="10.4" stroke-linecap="round"/>
-    <circle cx="59" cy="48" r="9" fill="#FF7A1A" stroke="#06383B" stroke-width="4"/>
-    <text x="120" y="68" font-family="Georgia, serif" font-size="68" font-weight="800" fill="#072B2E">Comandê</text>
+    <circle cx="59" cy="48" r="9" fill="#FFD659" stroke="#06383B" stroke-width="4"/>
+    <text x="120" y="68" font-family="Georgia, serif" font-size="68" font-weight="800" fill="#072B2E">Azrik</text>
   </g>
   <text x="88" y="330" font-family="Georgia, serif" font-size="56" font-weight="800" fill="#072B2E">O pedido sai da mesa</text>
   <text x="88" y="400" font-family="Georgia, serif" font-size="56" font-weight="800" fill="#0B6166">e chega na cozinha.</text>
