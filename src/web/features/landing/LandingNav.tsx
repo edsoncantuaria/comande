@@ -11,7 +11,7 @@ export function LandingNav() {
       <div className="awning-top-bar" aria-hidden="true" />
       <header className="landing-nav">
         <div className="wrap landing-nav__inner">
-          <Link to="/" className="no-underline" aria-label="Comandê, início">
+          <Link to="/" className="no-underline" aria-label="Azrik, início">
             <Brand size={36} />
           </Link>
 

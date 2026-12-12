@@ -21,9 +21,9 @@ interface RailNavProps {
 export function RailNav({ dark = false, userName, establishmentName, onLogout }: RailNavProps) {
   return (
     <aside className={`rail ${dark ? "kds-rail" : ""}`} aria-label="Navegação do painel">
-      <NavLink to="/painel" className="rail__brand" aria-label="Comandê, ir para pedidos">
+      <NavLink to="/painel" className="rail__brand" aria-label="Azrik, ir para pedidos">
         <BrandMark tone="light" size={40} />
-        <span className="font-display text-sm font-black tracking-tight">Comandê</span>
+        <span className="font-display text-sm font-black tracking-tight">Azrik</span>
       </NavLink>
 
       <nav className="rail__nav">

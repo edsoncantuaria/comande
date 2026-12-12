@@ -14,7 +14,7 @@ const FAQ_ITEMS = [
     a: "Não. O cliente e a cozinha precisam de conexão para sincronizar os pedidos ao vivo. Se a conexão cair, a cozinha avisa e reconecta sozinha.",
   },
   {
-    q: "O Comandê cobra ou recebe pagamento?",
+    q: "O Azrik cobra ou recebe pagamento?",
     a: "Não. Ele organiza os pedidos da mesa até a cozinha. A conta continua sendo fechada no seu caixa ou maquininha.",
   },
   {
@@ -68,7 +68,7 @@ export function LandingPlansFaq() {
         <div className="wrap">
           <h2 className="section-title">Planos</h2>
           <p className="section-sub">
-            O Comandê pode ser usado como projeto sob medida ou implantado para a sua operação. O
+            O Azrik pode ser usado como projeto sob medida ou implantado para a sua operação. O
             valor depende do tamanho da casa e do que precisa ser adaptado — sem preço inventado
             aqui.
           </p>
@@ -134,7 +134,7 @@ export function LandingPlansFaq() {
           <div className="landing-cta-box">
             <div>
               <h2 className="font-display text-2xl sm:text-3xl text-white mb-1">
-                Pronto para tirar o pedido do papel?
+                Pronto para montar seu cardápio digital?
               </h2>
               <p className="text-sm text-[var(--teal-soft)]">
                 Crie uma conta de teste ou fale comigo para implantar na sua casa.
@@ -165,7 +165,7 @@ export function LandingPlansFaq() {
           <div className="flex items-center gap-3">
             <Brand size={28} showWordmark={false} />
             <span className="text-sm font-bold text-[var(--ink-muted)]">
-              Comandê · feito para quem serve de verdade.
+              Azrik · feito para quem serve de verdade.
             </span>
           </div>
           <nav className="flex flex-wrap items-center gap-5 text-sm font-extrabold text-[var(--ink)]">
@@ -173,7 +173,7 @@ export function LandingPlansFaq() {
             <a href="https://edsondev.com.br" target="_blank" rel="noreferrer">
               Edson Cantuaria
             </a>
-            <a href="https://github.com/edson-cantuaria/comande" target="_blank" rel="noreferrer">
+            <a href="https://github.com/edson-cantuaria/azrik" target="_blank" rel="noreferrer">
               Licença (MIT)
             </a>
           </nav>

@@ -11,9 +11,9 @@ const STATUS_META: Record<
   { label: string; bg: string; color: string; nextLabel: string }
 > = {
   novo: {
-    label: "Novo",
-    bg: "var(--tangerine)",
-    color: "var(--ink)",
+    label: "Recebido",
+    bg: "var(--teal)",
+    color: "var(--surface)",
     nextLabel: "Começar preparo",
   },
   preparando: {
@@ -23,9 +23,9 @@ const STATUS_META: Record<
     nextLabel: "Marcar pronto",
   },
   pronto: {
-    label: "Pronto",
-    bg: "var(--night-ok)",
-    color: "#052024",
+    label: "Preparado",
+    bg: "var(--tangerine)",
+    color: "var(--ink-deep)",
     nextLabel: "Voltar ao início",
   },
 };

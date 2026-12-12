@@ -48,7 +48,7 @@ export function PrintTablesPage() {
         <div className="flex items-center gap-3 mb-6">
           <BrandMark size={40} />
           <div>
-            <h1 className="font-display text-2xl m-0">{establishment?.name ?? "Comandê"}</h1>
+            <h1 className="font-display text-2xl m-0">{establishment?.name ?? "Azrik"}</h1>
             <p className="text-sm text-[var(--ink-muted)]">
               Aponte a câmera para ver o cardápio e fazer o pedido.
             </p>
@@ -69,7 +69,7 @@ export function PrintTablesPage() {
                 className="w-[140px] h-[140px] shrink-0"
               />
               <div className="text-center sm:text-left min-w-0">
-                <p className="text-xs font-extrabold text-[var(--teal)]">Comandê</p>
+                <p className="text-xs font-extrabold text-[var(--teal)]">Azrik</p>
                 <p className="font-display text-3xl font-black text-[var(--ink)] my-1">
                   {table.name}
                 </p>

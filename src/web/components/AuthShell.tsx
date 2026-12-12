@@ -20,7 +20,7 @@ export function AuthShell({
           <Link
             to="/"
             className="inline-flex items-center no-underline"
-            aria-label="Comandê, ir para a página inicial"
+            aria-label="Azrik, ir para a página inicial"
           >
             <Brand size={38} />
           </Link>
@@ -28,7 +28,7 @@ export function AuthShell({
       </header>
       <main id="conteudo" className="auth-main">
         <div className="auth-card">
-          <span className="pill-kicker pill-kicker--butter mb-3">Comandê</span>
+          <span className="pill-kicker pill-kicker--teal mb-3">Azrik</span>
           <h1 className="font-display text-3xl sm:text-4xl mb-2 text-[var(--ink)]">{title}</h1>
           <p className="text-[var(--ink-muted)] text-base mb-6">{subtitle}</p>
           {children}

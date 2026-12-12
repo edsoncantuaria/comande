@@ -28,10 +28,10 @@ export function LandingHero() {
       <section className="landing-hero">
         <div className="wrap landing-hero__grid">
           <div>
-            <span className="pill-kicker pill-kicker--butter">A comanda de papel, sem o papel</span>
+            <span className="pill-kicker pill-kicker--teal">Do papel à tela</span>
             <h1 className="landing-hero__title">O pedido sai da mesa e chega na cozinha.</h1>
             <p className="landing-hero__lead">
-              O Comandê é o cardápio digital para lanchonetes, padarias e restaurantes pequenos. O
+              O Azrik é o cardápio digital para lanchonetes, padarias e restaurantes pequenos. O
               cliente lê o QR, pede pelo celular e acompanha o status. A cozinha vê na hora.
             </p>
             <div className="landing-hero__ctas">
@@ -107,8 +107,8 @@ export function LandingHero() {
                       <strong className="text-[var(--butter)]">1x</strong> Suco do dia
                     </span>
                   </div>
-                  <span className="inline-block px-3 py-1 rounded-full bg-[var(--tangerine)] text-[var(--ink)] text-xs font-extrabold">
-                    Novo
+                  <span className="inline-block px-3 py-1 rounded-full bg-[var(--teal)] text-[var(--surface)] text-xs font-extrabold">
+                    Recebido
                   </span>
                 </div>
               </div>

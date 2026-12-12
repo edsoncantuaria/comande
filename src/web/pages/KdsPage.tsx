@@ -134,7 +134,7 @@ export function KdsPage() {
           <div>
             <h1 className="font-display text-2xl sm:text-3xl text-white m-0">Cozinha</h1>
             <p className="text-xs font-bold text-[var(--night-muted)] mt-1 tabular-nums">
-              {establishment?.name ?? "Comandê"} ·{" "}
+              {establishment?.name ?? "Azrik"} ·{" "}
               {ORDER_COLUMNS.map(
                 (c) =>
                   `${active.filter((o) => o.status === c.status).length} ${c.title.toLowerCase()}`,

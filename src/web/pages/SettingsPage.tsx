@@ -110,11 +110,7 @@ export function SettingsPage() {
         </div>
 
         <div className="grid gap-4 sm:grid-cols-3">
-          <Field
-            id="fee"
-            label="Taxa de serviço (%)"
-            hint="Informativa, não é cobrada pelo Comandê."
-          >
+          <Field id="fee" label="Taxa de serviço (%)" hint="Informativa, não é cobrada pelo Azrik.">
             <Input
               id="fee"
               type="number"

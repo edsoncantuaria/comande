@@ -39,7 +39,9 @@ export function KdsTicket({
         ? { status: "pronto", label: "Marcar pronto", variant: "butter" }
         : order.status === "pronto"
           ? { status: "entregue", label: "Entregue", variant: "teal" }
-          : null;
+          : order.status === "entregue" || order.status === "cancelado"
+            ? null
+            : null;
 
   return (
     <article

@@ -132,7 +132,7 @@ export function OrderTrackingPage() {
           </Link>
           <div>
             <p className="text-xs font-extrabold text-[var(--ink-muted)]">
-              {establishment?.name ?? "Comandê"}
+              {establishment?.name ?? "Azrik"}
             </p>
             <p className="font-display text-lg font-extrabold text-[var(--ink)]">
               Acompanhamento do pedido

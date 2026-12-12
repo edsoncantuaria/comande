@@ -124,11 +124,11 @@ export function LandingSections() {
         </div>
       </section>
 
-      {/* O que o Comandê não faz */}
+      {/* O que o Azrik não faz */}
       <section className="landing-section landing-section--night" data-reveal="">
         <div className="wrap">
-          <span className="pill-kicker pill-kicker--guava">Com clareza</span>
-          <h2 className="section-title text-white">O que o Comandê não faz</h2>
+          <span className="pill-kicker pill-kicker--teal">Com clareza</span>
+          <h2 className="section-title text-white">O que o Azrik não faz</h2>
           <p className="text-[var(--night-muted)] mb-6 max-w-2xl">
             Sem promessa vazia: limites claros para você saber exatamente onde ele entra na sua
             rotina.
