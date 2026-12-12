@@ -2,9 +2,9 @@
 
 <div align="center">
 
-<img src="./src/web/public/logo.svg" alt="Comandê" width="160">
+<img src="./src/web/public/logo.svg" alt="Azrik" width="160">
 
-# Comandê
+# Azrik
 
 **The paper order ticket, turned into a screen.**
 
@@ -17,15 +17,15 @@ QR menu and live orders for small restaurants, cafés and food trucks. Customers
 </div>
 
 > [!IMPORTANT]
-> Local-first demo. No online payment gateway, no delivery, no iFood integration. Comandê organizes orders (table/counter/pickup), records payments received at the counter (Pix/cash/card, partial or installment plans, with receipt) and live status — it does not charge online or issue invoices.
+> Local-first demo. No online payment gateway, no delivery, no iFood integration. Azrik organizes orders (table/counter/pickup), records payments received at the counter (Pix/cash/card, partial or installment plans, with receipt) and live status — it does not charge online or issue invoices.
 
 <div align="center">
-  <img src="./docs/assets/preview.gif" alt="Comandê flow: customer places an order from the phone and the kitchen receives it live" width="760">
+  <img src="./docs/assets/preview.gif" alt="Azrik flow: customer places an order from the phone and the kitchen receives it live" width="760">
 </div>
 
 ## What it is
 
-Comandê is a single-process Node.js web app for small food businesses. The owner manages the menu and tables (QR codes), customers order from their phone, and the kitchen/counter panel receives orders live over WebSocket. The UI is in Brazilian Portuguese (PT-BR).
+Azrik is a single-process Node.js web app for small food businesses. The owner manages the menu and tables (QR codes), customers order from their phone, and the kitchen/counter panel receives orders live over WebSocket. The UI is in Brazilian Portuguese (PT-BR).
 
 ## What it is not
 
@@ -41,21 +41,21 @@ Requirements: Node.js 22+ and npm.
 ```bash
 npm install
 npm run build
-COMANDE_SEED=1 npm start
+AZRIK_SEED=1 npm start
 ```
 
 Expected output:
 
 ```text
-Comandê rodando em http://127.0.0.1:3000
+Azrik rodando em http://127.0.0.1:3000
 ```
 
 Open `http://127.0.0.1:3000`. Demo account (seed/README only, never shown in the UI):
 
-| Field    | Value                |
-| -------- | -------------------- |
-| Email    | `demo@comande.local` |
-| Password | `comande123`         |
+| Field    | Value              |
+| -------- | ------------------ |
+| Email    | `demo@azrik.local` |
+| Password | `azrik123`         |
 
 Health check:
 

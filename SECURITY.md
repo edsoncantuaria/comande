@@ -10,7 +10,7 @@ Correções de segurança são avaliadas na branch `main` e na versão publicada
 
 Envie um e-mail para [edsoncantuaria@outlook.com](mailto:edsoncantuaria@outlook.com) com:
 
-- versão/commit afetado e como você executou o Comandê;
+- versão/commit afetado e como você executou o Azrik;
 - impacto que você acredita ser possível;
 - passos mínimos para reproduzir (ou prova de conceito segura);
 - configuração necessária (ex.: variáveis de ambiente relevantes), sem segredos;

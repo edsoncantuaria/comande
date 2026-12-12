@@ -1,4 +1,4 @@
-# Contribuindo com o Comandê
+# Contribuindo com o Azrik
 
 Obrigado pelo interesse. Este guia leva do `git clone` até um pull request pronto, sem depender de conversa prévia.
 
@@ -19,7 +19,7 @@ Pré-requisitos:
 
 ```bash
 git clone <seu-fork-ou-este-repo>
-cd comande
+cd azrik
 npm install
 npx playwright install chromium
 ```
@@ -35,7 +35,7 @@ npm start            # sobe o build (porta 3000 por padrão)
 Para carregar dados de demonstração locais (casa "Cantina do Largo"):
 
 ```bash
-COMANDE_SEED=1 npm run dev
+AZRIK_SEED=1 npm run dev
 ```
 
 O usuário de demonstração fica documentado no README; não aparece na tela de login.

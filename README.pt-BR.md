@@ -2,9 +2,9 @@
 
 <div align="center">
 
-<img src="./src/web/public/logo.svg" alt="Comandê" width="160">
+<img src="./src/web/public/logo.svg" alt="Azrik" width="160">
 
-# Comandê
+# Azrik
 
 **A comanda de papel que virou tela.**
 
@@ -17,17 +17,17 @@ Cardápio digital por QR e pedidos ao vivo para lanchonete, padaria, food truck 
 </div>
 
 > [!IMPORTANT]
-> Demonstração local, sem gateway de pagamento online, sem delivery e sem integração com iFood. O Comandê organiza o pedido (mesa/balcão/retirada), o registro do recebimento no balcão (Pix/dinheiro/cartão, parcial ou parcelado, com recibo) e o acompanhamento; não cobra online nem emite nota fiscal.
+> Demonstração local, sem gateway de pagamento online, sem delivery e sem integração com iFood. O Azrik organiza o pedido (mesa/balcão/retirada), o registro do recebimento no balcão (Pix/dinheiro/cartão, parcial ou parcelado, com recibo) e o acompanhamento; não cobra online nem emite nota fiscal.
 
 <div align="center">
-  <img src="./docs/assets/preview.gif" alt="Fluxo do Comandê: cliente monta o pedido pelo cardápio e a cozinha recebe ao vivo" width="760">
+  <img src="./docs/assets/preview.gif" alt="Fluxo do Azrik: cliente monta o pedido pelo cardápio e a cozinha recebe ao vivo" width="760">
 </div>
 
 ## Links rápidos
 
 - [O que é / o que não é](#o-que-é)
 - [Início rápido](#início-rápido)
-- [O que o Comandê valida](#o-que-valida)
+- [O que o Azrik valida](#o-que-valida)
 - [Capturas](#capturas)
 - [Como testar (o mesmo comando do CI)](#como-testar)
 - [Decisões](#decisões)
@@ -35,7 +35,7 @@ Cardápio digital por QR e pedidos ao vivo para lanchonete, padaria, food truck 
 
 ## O que é
 
-O Comandê é um sistema web (um único processo Node.js) para operação pequena de alimentação. O dono cadastra a casa e o cardápio, imprime o QR de cada mesa e acompanha os pedidos em tempo real. O cliente abre o QR, vê o cardápio no celular, monta o pedido e acompanha o status ("Recebido", "Preparando", "Pronto") sem instalar aplicativo.
+O Azrik é um sistema web (um único processo Node.js) para operação pequena de alimentação. O dono cadastra a casa e o cardápio, imprime o QR de cada mesa e acompanha os pedidos em tempo real. O cliente abre o QR, vê o cardápio no celular, monta o pedido e acompanha o status ("Recebido", "Preparando", "Pronto") sem instalar aplicativo.
 
 O painel do balcão e a tela de cozinha (KDS) recebem os pedidos por WebSocket. A cozinha tem modo escuro, urgência por tempo e aviso sonoro opcional. O cardápio suporta categorias, fotos, tags (vegetariano/vegano/sem glúten/sem lactose/picante), opções com acréscimo e item indisponível.
 
@@ -57,21 +57,21 @@ Requisitos: Node.js 22+ e npm.
 ```bash
 npm install
 npm run build
-COMANDE_SEED=1 npm start
+AZRIK_SEED=1 npm start
 ```
 
 Saída esperada (o servidor sobe e registra a porta):
 
 ```text
-Comandê rodando em http://127.0.0.1:3000
+Azrik rodando em http://127.0.0.1:3000
 ```
 
-Abra `http://127.0.0.1:3000`. Para ver o painel com dados de exemplo, entre com a conta de demonstração (existe só no seed/README, não aparece na tela):
+Abrir `http://127.0.0.1:3000`. Para ver o painel com dados de exemplo, entre com a conta de demonstração (existe só no seed/README, não aparece na tela):
 
-| Campo  | Valor                |
-| ------ | -------------------- |
-| E-mail | `demo@comande.local` |
-| Senha  | `comande123`         |
+| Campo  | Valor              |
+| ------ | ------------------ |
+| E-mail | `demo@azrik.local` |
+| Senha  | `azrik123`         |
 
 Para conferir a API:
 
@@ -98,7 +98,7 @@ curl -s http://127.0.0.1:3000/api/health
 | Relatório por período (recebido, a receber, parcelas a vencer) e CSV | `/painel/relatorios`                       |
 | Conta do dono (cadastro, login, recuperação de senha, apagar conta)  | `/criar-conta`, `/entrar`                  |
 
-## O que o Comandê valida
+## O que o Azrik valida
 
 Cada regra abaixo é aplicada no servidor (autoridade) e coberta por teste.
 
@@ -167,13 +167,15 @@ npm start
 Variáveis de ambiente principais:
 
 - `PORT` (padrão: `3000`)
-- `COMANDE_DB_PATH` (padrão: `data/comande.sqlite`)
-- `COMANDE_BASE_URL` (padrão: `http://127.0.0.1:3000`)
-- `COMANDE_SESSION_SECRET` (obrigatório em produção)
-- `COMANDE_MAIL_MODE` (`log` em dev; configure SMTP em produção)
-- `COMANDE_SMTP_HOST` / `PORT` / `USER` / `PASS` / `FROM`
-- `COMANDE_ORDER_COOLDOWN_SECONDS` (padrão: `20`)
-- `COMANDE_SEED` (`1` carrega a casa de demonstração)
+- `AZRIK_DB_PATH` (padrão: `data/azrik.sqlite`)
+- `AZRIK_BASE_URL` (padrão: `http://127.0.0.1:3000`)
+- `AZRIK_SESSION_SECRET` (obrigatório em produção)
+- `AZRIK_MAIL_MODE` (`log` em dev; configure SMTP em produção)
+- `AZRIK_SMTP_HOST` / `PORT` / `USER` / `PASS` / `FROM`
+- `AZRIK_ORDER_COOLDOWN_SECONDS` (padrão: `20`)
+- `AZRIK_SEED` (`1` carrega a casa de demonstração)
+
+> **Nota:** As variáveis `COMANDE_*` são mantidas como fallback para migração retroativa.
 
 ## Como testar
 
@@ -217,13 +219,13 @@ Decisões detalhadas: [`docs/decisions.md`](docs/decisions.md).
 
 ## Privacidade
 
-O Comandê guarda o mínimo para operar: conta do dono, cardápio e pedidos. O nome do cliente no pedido é opcional. Não há rastreamento de terceiros no produto. Veja [LEGAL.md](LEGAL.md).
+O Azrik guarda o mínimo para operar: conta do dono, cardápio e pedidos. O nome do cliente no pedido é opcional. Não há rastreamento de terceiros no produto. Veja [LEGAL.md](LEGAL.md).
 
 ## Limitações conhecidas
 
 - PWA básica (casco/ativos estáticos), sem modo offline de dados.
 - SMTP real depende de configuração do ambiente (o fluxo é coberto com transporte de log/arquivo nos testes).
-- Sem gateway de pagamento online: o Comandê registra o dinheiro que entrou no balcão, não cobra pela internet.
+- Sem gateway de pagamento online: o Azrik registra o dinheiro que entrou no balcão, não cobra pela internet.
 - Sem multiusuário por estabelecimento (um dono por conta).
 
 ## Roteiro

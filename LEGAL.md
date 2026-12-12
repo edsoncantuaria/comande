@@ -1,6 +1,6 @@
 # Notas legais e de privacidade
 
-## O que o Comandê não faz
+## O que o Azrik não faz
 
 - Não processa pagamentos.
 - Não faz delivery.
@@ -10,7 +10,7 @@
 
 ## Dados pessoais
 
-O Comandê foi desenhado para coletar o mínimo necessário:
+O Azrik foi desenhado para coletar o mínimo necessário:
 
 - Conta do dono: nome, e-mail e senha (armazenada como hash com scrypt).
 - Estabelecimento: nome, cidade, WhatsApp (opcional).

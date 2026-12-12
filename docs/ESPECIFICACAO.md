@@ -1,7 +1,6 @@
-# Comandê — especificação
+# Azrik — especificação
 
 Produto: SaaS brasileiro (somente PT-BR) para lanchonete, padaria, food truck e restaurante pequeno. O cliente lê o QR da mesa, vê o cardápio no celular e faz o pedido; o pedido aparece AO VIVO na tela da cozinha e no painel do balcão; o cliente acompanha o status. Pagamento existe como REGISTRO de recebimento no balcão — Pix/dinheiro/cartão, parcial ou parcelado, com recibo — e continua SEM gateway de pagamento online (nada é cobrado pela internet); sem delivery, sem integração iFood (declarar).
-Issues de origem: edsoncantuaria/edsoncantuaria#34 e #35 (um produto só). Nome: Comandê (de "comanda"; funciona só em PT, é produto BR).
 
 ## Stack
 
@@ -20,8 +19,8 @@ Node 22, TypeScript, Fastify 5 (+ @fastify/websocket, @fastify/cookie, @fastify/
 
 ## Telas (PT-BR)
 
-1. Landing própria (conceito: a comanda; hero com a comanda virando tela; demonstração interativa real do fluxo cliente → cozinha sem dados inventados; "o que o Comandê não faz"). Não repetir esqueleto de outros produtos.
-2. Cadastro, login, recuperação de senha REAL (e-mail com link de uso único e expiração, testado), alterar senha, apagar conta. Telas próprias com a identidade do produto. Senha com scrypt, sessão em cookie HttpOnly SameSite=Lax, checagem de Origin em mutações, rate limit configurável (COMANDE_RATE_LIMIT, nunca afrouxar por NODE_ENV).
+1. Landing própria (conceito: a comanda; hero com a comanda virando tela; demonstração interativa real do fluxo cliente → cozinha sem dados inventados; "o que o Azrik não faz"). Não repetir esqueleto de outros produtos.
+2. Cadastro, login, recuperação de senha REAL (e-mail com link de uso único e expiração, testado), alterar senha, apagar conta. Telas próprias com a identidade do produto. Senha com scrypt, sessão em cookie HttpOnly SameSite=Lax, checagem de Origin em mutações, rate limit configurável (AZRIK_RATE_LIMIT, nunca afrouxar por NODE_ENV).
 3. Onboarding: dados da casa, slug, quantas mesas, primeira categoria; opção "carregar cardápio de exemplo".
 4. Cardápio (editor): categorias e itens com arrastar/reordenar acessível (botões subir/descer), foto, tags, opções, esconder item.
 5. Mesas e QR: lista, QR SVG por mesa, página "Imprimir QRs" com CSS de impressão (A4, 6 por folha) e link do cardápio geral; em aberto por mesa ("Em aberto: R$ X · N pedidos" ou "Conta zerada") e conta da mesa em modal (pedidos com total/pago/resto, botão Receber por pedido reutilizando a folha de pagamento).

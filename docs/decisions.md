@@ -2,7 +2,7 @@
 
 ## Produto
 
-- **Comandê (PT-BR, operação pequena).** Foco em lanchonete/padaria/food truck/restaurante pequeno. Sem pagamento, sem delivery, sem iFood, sem fiscal — limites declarados no produto e no README.
+- **Azrik (PT-BR, operação pequena).** Foco em lanchonete/padaria/food truck/restaurante pequeno. Sem pagamento, sem delivery, sem iFood, sem fiscal — limites declarados no produto e no README.
 - **Um processo só.** Fastify serve API, WebSocket e o front buildado. Deploy simples.
 
 ## Arquitetura

@@ -1,4 +1,4 @@
-# Comandê — sistema visual ("Azulejo & Feira")
+# Azrik — sistema visual ("Azulejo & Feira")
 
 Conceito: **azulejo hidráulico, feira de bairro e balcão de padaria**, com tema escuro **"Azulejo da Noite"** dedicado à cozinha (KDS).
 
