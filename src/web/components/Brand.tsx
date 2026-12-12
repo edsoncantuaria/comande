@@ -61,7 +61,7 @@ export function Brand({ tone = "dark", size = 40, showWordmark = true }: BrandPr
             fontWeight: 900,
           }}
         >
-          Comandê
+          Azrik
         </span>
       )}
     </span>

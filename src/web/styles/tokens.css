@@ -1,4 +1,4 @@
-/* Comandê — Design Tokens (Azulejo & Feira / Azulejo da Noite) */
+/* Azrik — Design Tokens (Azulejo & Feira / Azulejo da Noite) */
 :root {
   /* Tipografia */
   --font-display: "Fraunces Variable", Georgia, serif;
@@ -42,6 +42,7 @@
   --herb-soft: #dcfce7;
 
   --ink: #072b2e;
+  --ink-deep: #031114;
   --ink-muted: #2b595d;
   --border-tile: #0b6166;
   --border-soft: #b8dad8;
