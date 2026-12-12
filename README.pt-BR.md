@@ -2,7 +2,7 @@
 
 <div align="center">
 
-<img src="./src/web/public/logo.svg" alt="Azrik" width="160">
+<img src="./src/web/public/logo.svg" alt="Logo do Azrik" width="96">
 
 # Azrik
 
@@ -122,20 +122,19 @@ Cada regra abaixo é aplicada no servidor (autoridade) e coberta por teste.
 
 ## Capturas
 
-| Superfície          | Captura                                                           |
-| ------------------- | ----------------------------------------------------------------- |
-| Landing (desktop)   | ![Landing](docs/screenshots/landing-1440.png)                     |
-| Cardápio no celular | ![Cardápio no celular](docs/screenshots/cardapio-cliente-360.png) |
-| Painel de pedidos   | ![Painel de pedidos](docs/screenshots/painel-pedidos-1440.png)    |
-| Receber pagamento   | ![Receber pagamento](docs/screenshots/pagamento-1440.png)         |
-| Recibo              | ![Recibo](docs/screenshots/recibo-1440.png)                       |
-| Conta da mesa       | ![Conta da mesa](docs/screenshots/conta-mesa-1440.png)            |
-| Cozinha (KDS)       | ![Cozinha](docs/screenshots/kds-1920.png)                         |
-| Editor de cardápio  | ![Editor de cardápio](docs/screenshots/editor-cardapio-1440.png)  |
-| Mesas e QR          | ![Mesas e QR](docs/screenshots/mesas-qr-1440.png)                 |
-| Relatórios          | ![Relatórios](docs/screenshots/relatorios-1440.png)               |
+| Landing | Cardápio no celular |
+| --- | --- |
+| ![Landing do Azrik](docs/screenshots/landing-1440.png) | ![Cardápio por QR no celular](docs/screenshots/cardapio-cliente-360.png) |
 
-Mais capturas (onboarding, configurações, acompanhamento do cliente, mobile) em [`docs/screenshots/`](docs/screenshots/).
+| Painel de pedidos | Cozinha (KDS) |
+| --- | --- |
+| ![Painel de pedidos ao vivo](docs/screenshots/painel-pedidos-1440.png) | ![Tela da cozinha com colunas de pedidos](docs/screenshots/kds-1920.png) |
+
+| Mesas e QR | Relatórios |
+| --- | --- |
+| ![Mesas com QR para imprimir](docs/screenshots/mesas-qr-1440.png) | ![Relatório do período com receita e a receber](docs/screenshots/relatorios-1440.png) |
+
+Mais capturas (pagamento, recibo, conta da mesa, editor de cardápio, onboarding, acompanhamento do cliente) em [`docs/screenshots/`](docs/screenshots/).
 
 ## Requisitos
 
