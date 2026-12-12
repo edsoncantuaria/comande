@@ -4,7 +4,7 @@ import { createToken, hashToken } from "./auth.js";
 import { nowIso } from "../db/database.js";
 import { unauthorized } from "./errors.js";
 
-const COOKIE_NAME = "comande_session";
+const COOKIE_NAME = "azrik_session";
 const SESSION_DAYS = 14;
 
 export function getCookieName(): string {

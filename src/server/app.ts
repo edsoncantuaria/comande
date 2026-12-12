@@ -177,7 +177,7 @@ export async function buildApp(config: AppConfig): Promise<FastifyInstance> {
         403,
         "origin_invalida",
         "Origem da requisição inválida.",
-        "Abra o Comandê pelo endereço oficial e tente de novo.",
+        "Abra o Azrik pelo endereço oficial e tente de novo.",
       );
     }
   });

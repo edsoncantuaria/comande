@@ -90,7 +90,7 @@ export function registerWsRoutes(app: FastifyInstance): void {
   const db: Db = app.deps.db;
 
   app.get("/ws/painel", { websocket: true }, (socket, req) => {
-    const session = getSessionUser(db, req.cookies.comande_session);
+    const session = getSessionUser(db, req.cookies.azrik_session ?? req.cookies.comande_session);
     if (!session) {
       socket.send(JSON.stringify({ type: "erro", message: "Não autenticado." }));
       socket.close();

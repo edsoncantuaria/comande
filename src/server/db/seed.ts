@@ -154,7 +154,8 @@ export function seedExampleMenu(db: Db, establishmentId: number): void {
 }
 
 export function seedDemo(db: Db, _config: AppConfig): void {
-  const existing = db.prepare("SELECT id FROM users WHERE email = ?").get("demo@comande.local") as
+  // Support both old and new demo credentials for migration
+  const existing = db.prepare("SELECT id FROM users WHERE email = ?").get("demo@azrik.local") as
     | { id: number }
     | undefined;
   if (existing) return;
@@ -164,7 +165,7 @@ export function seedDemo(db: Db, _config: AppConfig): void {
     const userId = Number(
       db
         .prepare("INSERT INTO users (name, email, password_hash, created_at) VALUES (?, ?, ?, ?)")
-        .run("Dona Lúcia", "demo@comande.local", hashPassword("comande123"), now).lastInsertRowid,
+        .run("Dona Lúcia", "demo@azrik.local", hashPassword("azrik123"), now).lastInsertRowid,
     );
     const slug = "cantina-do-largo";
     const finalSlug = db.prepare("SELECT id FROM establishments WHERE slug = ?").get(slug)

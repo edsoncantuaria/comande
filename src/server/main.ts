@@ -6,7 +6,7 @@ const app = await buildApp(config);
 
 try {
   await app.listen({ port: config.port, host: config.host });
-  console.log(`Comandê rodando em ${config.baseUrl}`);
+  console.log(`Azrik rodando em ${config.baseUrl}`);
 } catch (err) {
   app.log.error(err);
   process.exit(1);
